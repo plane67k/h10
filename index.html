@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e3a45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="H10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="H10">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<title>H10</title>
+<style>
+  :root{
+    --bg:#f4f7f7; --panel:#ffffff; --panel2:#eef3f2; --chip:#eef3f2; --line:#e3eae8;
+    --text:#1c2220; --muted:#717b77; --accent:#07c160; --accent-text:#ffffff;
+    --bubble-me:#95ec69; --bubble-them:#ffffff; --danger:#e5484d; --ocean:#0e3a45;
+    --shadow:0 2px 10px rgba(14,58,69,.05),0 10px 30px rgba(14,58,69,.04);
+    --shadow-lift:0 6px 18px rgba(14,58,69,.08),0 18px 42px rgba(14,58,69,.07);
+    --ease:cubic-bezier(.32,.72,.24,1); --ease-out:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-weight:400;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background-color .4s ease;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .hidden{display:none!important}
+  body[data-tab="chat"]{--bg:#eef4f3}
+  body[data-tab="contacts"]{--bg:#f4f7f5}
+  body[data-tab="discover"]{--bg:#f6f6f7}
+  body[data-tab="me"]{--bg:#f3f6f8}
+  button{transition:transform .18s var(--ease-out),background-color .25s ease,color .2s ease,box-shadow .25s ease}
+  button:active{transform:scale(.985)}
+  @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .view-in{animation:viewIn .32s var(--ease-out) both}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+  .splash{position:fixed;inset:0;z-index:50;background:var(--ocean);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    transition:opacity .35s ease;overflow:hidden}
+  .splash .logo{font-size:56px;font-weight:500;letter-spacing:1px}
+  .splash .tag{color:#bcd8de;font-size:15px}
+  .splash svg{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:120px}
+  .splash .bar{width:72px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:14px}
+  .splash .bar i{display:block;height:100%;width:40%;background:var(--accent);border-radius:2px;
+    animation:load 1s ease-in-out infinite alternate}
+  @keyframes load{from{transform:translateX(0)}to{transform:translateX(110px)}}
+
+  .center{min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+  .card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);
+    border-radius:26px;padding:32px 26px;box-shadow:var(--shadow-lift)}
+  .logo{font-size:44px;font-weight:500;text-align:center;margin:0}
+  .tagline{text-align:center;color:var(--muted);margin:6px 0 26px;font-size:15px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px 4px}
+  .field input{width:100%;background:var(--panel2);border:1px solid transparent;
+    border-radius:14px;padding:13px 15px;outline:none}
+  .field input:focus{border-color:var(--accent);background:var(--panel)}
+  .btn{display:block;width:100%;padding:13px;border-radius:14px;text-align:center;font-weight:500}
+  .btn:active{opacity:.75}
+  .btn-primary{background:var(--accent);color:var(--accent-text)}
+  .btn-ghost{background:var(--panel2);margin-top:10px}
+  .btn[disabled]{opacity:.45}
+  .switch{text-align:center;color:var(--muted);margin-top:18px;font-size:15px}
+  .switch button{color:var(--accent);padding:0}
+  .error{color:var(--danger);font-size:14px;text-align:center;min-height:20px;margin:8px 0 0}
+  .note{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}
+
+  .app{display:flex;height:100dvh;max-width:1240px;margin:0 auto;background:transparent}
+  .sidebar{width:380px;flex:0 0 380px;
+    display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:transparent;position:relative}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;padding-top:env(safe-area-inset-top);
+    background:#e9efed}
+  .topbar{display:flex;align-items:center;gap:10px;padding:14px 18px 10px;background:transparent}
+  .topbar h1{font-size:19px;font-weight:500;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .sub{color:var(--muted);font-size:13px}
+  .icon-btn{width:38px;height:38px;border-radius:12px;background:var(--panel2);
+    display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 38px}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:104px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .preview-banner{background:#fff4cf;color:#7a5c00;font-size:13px;text-align:center;padding:8px 12px}
+
+  .toptabs{position:relative;display:flex;background:var(--chip);border-radius:999px;
+    padding:3px;margin:2px 14px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .toptabs button{position:relative;z-index:1;flex:1;padding:8px 0;border-radius:999px;
+    color:var(--muted);font-size:14.5px;min-height:38px;background:none}
+  .toptabs button.on{color:var(--text);font-weight:500}
+  .seg-pill{position:absolute;top:3px;bottom:3px;left:0;width:60px;border-radius:999px;
+    background:var(--panel);box-shadow:var(--shadow);pointer-events:none;
+    transition:transform .38s var(--ease),width .38s var(--ease)}
+  .subtabs{margin-top:10px}
+
+  .search{padding:6px 14px 10px}
+  .search input{width:100%;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:11px 16px;outline:none;text-align:center;box-shadow:var(--shadow)}
+  .search input:focus{border-color:var(--accent);text-align:left}
+  .row{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);text-align:left;
+    padding:13px 14px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    margin:0 14px 10px;box-shadow:var(--shadow)}
+  .row:active{background:var(--panel2)}
+  @media (hover:hover){.row:hover{transform:translateY(-1px);box-shadow:var(--shadow-lift)}
+    .tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}}
+  .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:var(--ocean);
+    display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;color:#fff}
+  .row .grow{flex:1;min-width:0}
+  .row .name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .row .preview{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .row .when{color:var(--muted);font-size:12px}
+  .badge{background:var(--danger);color:#fff;font-size:12px;font-weight:500;min-width:20px;height:20px;
+    border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-top:4px}
+  .empty{color:var(--muted);text-align:center;padding:48px 24px;font-size:15px}
+  .mini-btn{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--chip);
+    font-size:13.5px;font-weight:500;color:var(--text)}
+  .mini-btn.primary{background:var(--accent);color:#fff}
+  .mini-btn.danger{background:#fdecec;color:var(--danger)}
+  .blocked-note{margin:0 14px 12px;padding:12px 16px;border-radius:16px;background:#fdecec;
+    color:var(--danger);font-size:14px;text-align:center}
+  .group-head{color:var(--muted);font-size:13px;font-weight:500;padding:14px 18px 8px}
+
+  .messages{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:76%;padding:10px 14px;border-radius:18px;border-bottom-left-radius:6px;background:var(--bubble-them);box-shadow:var(--shadow);
+    align-self:flex-start;word-wrap:break-word;white-space:pre-wrap;position:relative}
+  .msg.me{background:var(--bubble-me);align-self:flex-end;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+  .msg .who{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  .msg .time{display:block;font-size:11px;color:rgba(0,0,0,.4);margin-top:4px;text-align:right}
+  .composer{display:flex;gap:10px;margin:0 12px calc(12px + env(safe-area-inset-bottom));
+    padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow-lift);align-items:flex-end}
+  .composer textarea{flex:1;background:transparent;border:0;border-radius:999px;padding:10px 14px;
+    outline:none;resize:none;max-height:120px}
+  .send{height:42px;padding:0 20px;border-radius:999px;background:var(--accent);color:#fff;font-weight:500;flex:0 0 auto}
+  .send[disabled]{opacity:.4}
+
+  .tabs{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:6px;box-shadow:var(--shadow-lift);touch-action:none;user-select:none;-webkit-user-select:none;z-index:20}
+  .tabs .tab-pill{position:absolute;top:6px;bottom:6px;left:0;width:60px;border-radius:999px;
+    background:var(--chip);pointer-events:none;transform-origin:0 50%;will-change:transform;
+    transition:transform .38s var(--ease),width .38s var(--ease)}
+  .tabs button{position:relative;z-index:1;flex:1;padding:7px 0 5px;color:var(--muted);font-size:11.5px;
+    display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:999px;min-height:54px;background:none}
+  .tabs button .ic{font-size:21px;line-height:1.15;transition:transform .3s var(--ease-out)}
+  .tabs button.on{color:var(--accent);font-weight:500}
+  .tabs button.on .ic{transform:scale(1.06)}
+  .tabs .dot{position:absolute;top:4px;right:calc(50% - 20px);background:var(--danger);color:#fff;
+    font-size:11px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;
+    justify-content:center;padding:0 4px}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:4px 14px 22px}
+  .tile{background:var(--panel);border:1px solid var(--line);padding:16px 4px 13px;text-align:center;
+    color:var(--text);text-decoration:none;display:block;border-radius:20px;box-shadow:var(--shadow);
+    transition:transform .25s var(--ease-out),box-shadow .25s ease}
+  .tile:active{background:var(--panel2)}
+  .tile .ic{width:50px;height:50px;margin:0 auto 8px;border-radius:16px;background:var(--chip);
+    display:flex;align-items:center;justify-content:center;font-size:23px}
+  .tile .nm{font-size:13px;display:block;line-height:1.25}
+  .tile.disabled{opacity:.45}
+
+  .post{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:15px 16px;margin:0 14px 10px;box-shadow:var(--shadow)}
+  .post .who{font-weight:500}
+  .post .who span{color:var(--muted);font-weight:400;font-size:13px}
+  .post p{margin:6px 0 0;white-space:pre-wrap;word-wrap:break-word}
+  .inline-form{display:flex;gap:10px;margin:6px 14px 14px}
+  .inline-form input{flex:1;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:11px 16px;outline:none;min-width:0;box-shadow:var(--shadow)}
+  .inline-form input:focus{border-color:var(--accent)}
+  .inline-form button{background:var(--accent);color:#fff;border-radius:999px;padding:0 20px;font-weight:500}
+  .goal{display:flex;align-items:center;gap:12px;background:var(--panel);
+    border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin:0 14px 10px;box-shadow:var(--shadow)}
+  .goal .check{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:1px solid var(--line);
+    color:#fff;display:flex;align-items:center;justify-content:center}
+  .goal.done .check{background:var(--accent);border-color:var(--accent)}
+  .goal.done .txt{color:var(--muted);text-decoration:line-through}
+  .goal .txt{flex:1}
+  .goal .del{color:var(--muted);font-size:18px}
+
+  .profile{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:24px;margin:4px 14px 0;box-shadow:var(--shadow);display:flex;gap:16px;align-items:center}
+  .profile .avatar{width:68px;height:68px;flex-basis:68px;font-size:27px;border-radius:20px}
+  .profile .name{font-size:22px;font-weight:500}
+  .profile .handle{color:var(--muted);font-size:14px}
+  .menu{margin-top:14px}
+  .menu button{display:block;width:calc(100% - 28px);text-align:left;background:var(--panel);
+    border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin:0 14px 10px;box-shadow:var(--shadow)}
+  .menu button.danger{color:var(--danger);text-align:center}
+  .menu .hint{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+  .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;
+    display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--bg);border-radius:26px 26px 0 0;width:100%;max-width:520px;
+    max-height:88dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .sheet h2{font-size:18px;font-weight:500;margin:18px 20px 6px}
+  .sheet .foot{padding:12px 16px;border-top:1px solid var(--line);background:var(--panel)}
+  .pick{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:#fff;background:var(--panel)}
+  .pick.on{background:var(--accent);border-color:var(--accent)}
+  .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);background:rgba(20,24,22,.92);color:#fff;padding:10px 18px;
+    border-radius:999px;font-size:14px;z-index:60;max-width:90vw;text-align:center}
+
+  @media (max-width:760px){
+    .sidebar{width:100%;flex:1}
+    .main{display:none}
+    body.chat-open .sidebar{display:none}
+    body.chat-open .main{display:flex}
+    .grid{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (min-width:761px){
+    .back-btn{display:none}
+    .app{padding:18px;gap:16px}
+    .sidebar{background:var(--panel);border:1px solid var(--line);border-radius:28px;
+      box-shadow:var(--shadow);overflow:hidden;padding-top:8px}
+    .main{border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .tile{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  }
+  @media (min-width:1100px){ .grid{grid-template-columns:repeat(4,1fr)} }
+  /* v4: WeChat-like main UI; liquid pill/cards live in Me (settings) only */
+  body[data-tab="chat"],body[data-tab="contacts"],body[data-tab="discover"]{--bg:#ededed}
+  body[data-tab="me"]{--bg:#f3f6f8}
+  .topbar{background:#ededed;border-bottom:1px solid var(--line);padding:13px 16px}
+  body[data-tab="me"] .topbar{background:transparent;border-bottom:0}
+  .scroll{padding-bottom:76px}
+  body[data-tab="me"] .scroll{padding-bottom:110px}
+  .row{width:100%;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 16px}
+  .row:hover{transform:none;box-shadow:none}
+  .avatar{border-radius:6px}
+  .search{padding:10px 12px;background:#ededed}
+  .search input{border-radius:6px;box-shadow:none;border:0}
+  .toptabs{background:#fff;border-radius:0;margin:0;padding:0;border-bottom:1px solid var(--line)}
+  .toptabs button{border-radius:0;min-height:44px}
+  .toptabs .seg-pill{top:auto;bottom:0;height:2px;border-radius:0;background:var(--accent);box-shadow:none}
+  .grid{background:#fff;gap:0;padding:10px 6px 18px}
+  .tile{background:none;border:0;border-radius:8px;box-shadow:none;aspect-ratio:auto;padding:12px 2px 10px}
+  .tile:hover{transform:none;box-shadow:none}
+  .tile .ic{border-radius:10px;background:var(--panel2)}
+  .post,.goal{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+  .inline-form{margin:10px 12px}
+  .inline-form input{border-radius:6px;box-shadow:none}
+  .inline-form button{border-radius:6px}
+  .composer{margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f7f7f7;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+  .composer textarea{background:#fff;border-radius:6px}
+  .send{border-radius:6px}
+  .msg{border-radius:6px;box-shadow:none}
+  .msg.me{border-radius:6px}
+  .main{background:#ededed}
+  .tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:#f7f7f7;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .tabs .tab-pill{display:none}
+  .tabs button{min-height:52px;border-radius:0}
+  /* settings (Me): the liquid-glass-like UI stays here */
+  body[data-tab="me"] .tabs{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-lift);background:#fff;padding:6px;transition:left .38s var(--ease),right .38s var(--ease),bottom .38s var(--ease),border-radius .38s var(--ease)}
+  body[data-tab="me"] .tabs .tab-pill{display:block}
+  body[data-tab="me"] .profile,body[data-tab="me"] .menu button{border-radius:22px}
+  .settings-liquid{margin:14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-lift);display:flex;position:relative}
+  .settings-liquid span{flex:1;text-align:center;padding:9px 0;font-size:13.5px;color:var(--muted);border-radius:999px;position:relative;z-index:1}
+  .settings-liquid span.on{color:var(--text);font-weight:500;background:var(--chip)}
+  body.no-anim *,body.no-anim *::before,body.no-anim *::after{transition:none!important;animation:none!important}
+  @media (min-width:761px){
+    .app{padding:0;gap:0}
+    .sidebar{background:#f7f7f7;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+    .main{border:0;border-radius:0;box-shadow:none}
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .tile{display:block}
+  }
+
+  .app .ic img{width:34px;height:34px;object-fit:contain;display:block}
+
+  /* v7: fully adapted iPhone + Android, optimized UI */
+  :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--kb:0px}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{overscroll-behavior:none;touch-action:manipulation}
+  input,textarea,select{font-size:16px} /* stops iOS focus zoom */
+  .app{height:100dvh;height:calc(100dvh - var(--kb));padding-left:var(--sal);padding-right:var(--sar)}
+  .center{min-height:100dvh;min-height:calc(100dvh - var(--kb))}
+  .scroll,.messages{overscroll-behavior:contain;scrollbar-width:none}
+  .messages{padding-bottom:14px}
+  .row{min-height:64px}
+  .mini-btn{min-height:40px;padding:9px 16px}
+  .icon-btn{width:44px;height:44px;flex-basis:44px}
+  .btn{min-height:50px}
+  .field input{min-height:50px}
+  .search input{min-height:44px}
+  .composer textarea{min-height:42px}
+  .send{min-height:42px}
+  .tabs button{min-height:56px}
+  .tile{min-height:88px}
+  .tile .ic{width:52px;height:52px}
+  .msg{max-width:min(76%,520px);overflow-wrap:anywhere}
+  /* small phones (iPhone SE/mini, small Android) */
+  @media (max-width:380px){
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .tile .ic{width:46px;height:46px}
+    .tile .nm{font-size:12px}
+    .avatar{width:44px;height:44px;flex-basis:44px}
+    .card{padding:26px 20px}
+    .logo{font-size:38px}
+    .msg{max-width:84%}
+  }
+  /* large phones / foldables unfolded portrait */
+  @media (min-width:600px) and (max-width:900px){
+    .grid{grid-template-columns:repeat(5,1fr)}
+  }
+  /* landscape phones: compact bars, keep composer visible */
+  @media (max-height:500px) and (orientation:landscape){
+    .topbar{padding:8px 16px}
+    .tabs button{min-height:46px}
+    .tabs button .ic{font-size:18px}
+    .scroll{padding-bottom:64px}
+    .center{padding-top:12px;padding-bottom:12px}
+    .splash .logo{font-size:40px}
+  }
+  /* Android Chrome / Samsung Internet: Material-ish ripple feel, Roboto */
+  body.android{font-family:Roboto,"Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+  body.android .row,body.android .tile,body.android .menu button{position:relative;overflow:hidden}
+  body.android .row:active,body.android .tile:active{background:var(--panel2)}
+  /* iPhone Safari / installed PWA */
+  body.ios{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+  body.ios .composer{padding-bottom:calc(8px + var(--sab))}
+  body.standalone .topbar{padding-top:calc(13px + var(--sat))}
+  @media (prefers-reduced-motion:reduce){.tabs,body[data-tab="me"] .tabs{transition:none}}
+
+  /* v8: rounded/circular everything, WeChat layout preserved, themes + light/dark */
+  .row{width:calc(100% - 24px);margin:0 12px 10px;border:1px solid var(--line);border-radius:22px}
+  .avatar{border-radius:50%}
+  .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .search input{border-radius:999px}
+  .toptabs{margin:8px 12px;border-radius:999px;padding:3px;background:var(--panel)}
+  .toptabs button{border-radius:999px;min-height:40px}
+  .toptabs .seg-pill{top:3px;bottom:3px;height:auto;border-radius:999px;background:var(--chip)}
+  .grid{margin:0 12px;border-radius:24px}
+  .tile{border-radius:20px}
+  .tile .ic{border-radius:50%}
+  .post,.goal{margin:0 12px 10px;border:1px solid var(--line);border-radius:22px}
+  .msg{border-radius:20px;border-bottom-left-radius:8px}
+  .msg.me{border-radius:20px;border-bottom-right-radius:8px}
+  .msg img.chat-img{max-width:100%;border-radius:14px;display:block}
+  .msg .status{display:block;font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
+  .msg .reacts{display:flex;gap:4px;margin-top:4px}
+  .msg .reacts span{background:var(--chip);border-radius:999px;padding:1px 7px;font-size:12px}
+  .msg-actions{display:flex;gap:6px;align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 8px;box-shadow:var(--shadow)}
+  .msg-actions button{font-size:16px;padding:4px 6px;border-radius:999px}
+  .composer{margin:8px 12px calc(10px + var(--sab));border:1px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:var(--shadow);position:relative}
+  .composer textarea{border-radius:999px;background:transparent}
+  .send{width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+  .attach{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--chip);font-size:20px;display:flex;align-items:center;justify-content:center}
+  .sendbar{position:absolute;left:18px;right:18px;top:-3px;height:3px;border-radius:999px;overflow:hidden;background:transparent}
+  .sendbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s ease}
+  .tabs{left:12px;right:12px;bottom:calc(10px + var(--sab));border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-lift);background:var(--panel);padding:5px}
+  .tabs .tab-pill{display:block;border-radius:999px}
+  .tabs button{border-radius:999px}
+  .scroll{padding-bottom:104px}
+  .icon-btn{border-radius:50%}
+  .mini-btn{border-radius:999px}
+  .profile,.menu button{border-radius:24px}
+  .swatches{display:flex;gap:10px;padding:4px 2px}
+  .swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--line)}
+  .swatch.on{border-color:var(--text)}
+  /* dark mode option (light is default) */
+  body.dark{--bg:#111417;--panel:#1c2126;--panel2:#262c33;--chip:#262c33;--line:#30373f;--text:#eef2f4;--muted:#9aa6ae;--bubble-them:#232a31}
+  body.dark[data-tab="chat"],body.dark[data-tab="contacts"],body.dark[data-tab="discover"],body.dark[data-tab="me"]{--bg:#111417}
+  body.dark .topbar,body.dark .search,body.dark .main,body.dark .sidebar{background:#111417}
+  body.dark .composer,body.dark .tabs{background:var(--panel)}
+  /* second UI toggle: liquid everywhere */
+  body.ui-liquid .row,body.ui-liquid .post,body.ui-liquid .goal{box-shadow:var(--shadow-lift);border-radius:26px}
+  body.ui-liquid .topbar{background:transparent;border-bottom:0}
+
+  /* v10 Koko build: liquid glass green, simple, optimized */
+  body{--accent:#07c160}
+  body.ui-liquid .tabs,body.ui-liquid .composer,body.ui-liquid .row,body.ui-liquid .post,
+  body.ui-liquid .profile,body.ui-liquid .menu button,body.ui-liquid .card{
+    background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(7,193,96,.18);box-shadow:0 8px 32px rgba(7,120,60,.10)}
+  body.dark.ui-liquid .tabs,body.dark.ui-liquid .composer,body.dark.ui-liquid .row,body.dark.ui-liquid .post{
+    background:rgba(28,33,38,.72)}
+  .post img.post-img{width:100%;border-radius:16px;margin-top:10px;display:block}
+  .post-actions{display:flex;gap:8px;margin-top:10px}
+  .post-actions button{background:var(--chip);border-radius:999px;padding:7px 14px;font-size:13.5px;min-height:36px}
+  .post-actions button.liked{background:var(--accent);color:#fff}
+  .reply{display:flex;gap:8px;margin-top:8px}
+  .reply input{flex:1;background:var(--panel2);border:0;border-radius:999px;padding:9px 14px;outline:none;min-width:0}
+  .reply button{background:var(--accent);color:#fff;border-radius:999px;padding:0 16px}
+  .replies{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .replies div{background:var(--panel2);border-radius:14px;padding:8px 12px;font-size:14px}
+  .replies b{font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="logo">H10</div>
+  <div class="tag">Simple, but ridiculously loaded</div>
+  <div class="bar"><i></i></div>
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,70 C240,110 480,30 720,65 C960,100 1200,35 1440,70 L1440,120 L0,120 Z" fill="#14586b"/>
+    <path d="M0,92 C260,122 520,58 780,88 C1040,118 1240,66 1440,92 L1440,120 L0,120 Z" fill="#1b7f8c" opacity=".75"/>
+  </svg>
+</div>
+
+<section class="center hidden" id="authView">
+  <div class="card">
+    <p class="logo">H10</p>
+    <p class="tagline">Your super app. Chat first, everything else one tap away.</p>
+    <form id="loginForm">
+      <div class="field"><label for="loginId">H10 ID</label>
+        <input id="loginId" placeholder="username" autocomplete="username" autocapitalize="none"></div>
+      <div class="field"><label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password"></div>
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+    <form id="signupForm" class="hidden">
+      <div class="field"><label for="suUsername">Pick a username</label>
+        <input id="suUsername" placeholder="username" autocomplete="username" autocapitalize="none"></div>
+      <div class="field"><label for="suName">Display name</label>
+        <input id="suName" placeholder="Your name" autocomplete="name"></div>
+      <div class="field"><label for="suEmail">Email (optional)</label>
+        <input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="field"><label for="suPass">Password</label>
+        <input id="suPass" type="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+    <button class="btn btn-ghost" id="googleBtn" type="button">Continue with Google</button>
+    <button class="btn btn-ghost" id="previewBtn" type="button">Look at the UI first</button>
+    <p class="error" id="authError"></p>
+    <p class="switch" id="switchLine">New here? <button type="button" id="switchBtn">Sign up</button></p>
+  </div>
+</section>
+
+<div class="app hidden" id="appView">
+  <aside class="sidebar">
+    <div class="preview-banner hidden" id="previewBanner">Preview only — messages stay on this device</div>
+    <div class="topbar">
+      <h1 id="sideTitle">Chat</h1>
+      <button class="icon-btn" id="plusBtn" aria-label="New">+</button>
+    </div>
+    <div class="toptabs hidden" id="topTabs"></div>
+    <div class="scroll" id="sideScroll"></div>
+    <nav class="tabs" id="bottomTabs"></nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn back-btn" id="backBtn" aria-label="Back">‹</button>
+      <div style="flex:1;min-width:0">
+        <h1 id="chatTitle" style="font-size:18px">H10</h1>
+        <div class="sub" id="chatSub">Pick a chat.</div>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <form class="composer hidden" id="composer">
+      <textarea id="composerInput" rows="1" placeholder="Message" maxlength="2000"></textarea>
+      <button class="attach" id="attachBtn" type="button" aria-label="Send image">＋</button>
+      <input type="file" id="imgInput" accept="image/*" class="hidden">
+      <button class="send" id="sendBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+  </main>
+</div>
+
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+/* H10 v4 — WeChat-like UI, liquid settings, wired to William's API on his own account.
+   Endpoints (per William): POST /signup, POST /login, GET/POST /data,
+   POST /send, GET /inbox. The adapter below tolerates common field-name
+   variants until William confirms the exact JSON shapes. */
+const API_BASE = "https://h10app.pages.dev/api";
+
+const APPS = {
+  school: [
+    { name: "Calendar", icon: "▦", url: "https://calendar.google.com" },
+    { name: "Grade Checker", icon: "✓", url: "" },
+    { name: "Bell Schedule", icon: "◷", url: "" },
+    { name: "Canvas", icon: "◎", url: "" },
+    { name: "Gmail", icon: "✉", url: "https://mail.google.com" },
+    { name: "Notion", icon: "N", url: "https://www.notion.so" },
+    { name: "ChatGPT", icon: "✦", url: "https://chatgpt.com" },
+    { name: "Claude", icon: "✳", url: "https://claude.ai" },
+    { name: "Drive", icon: "▽", url: "https://drive.google.com" },
+    { name: "Quizlet", icon: "Q", url: "https://quizlet.com" },
+    { name: "ParentSquare", icon: "⌂", url: "" },
+    { name: "Aeries", icon: "A", url: "" },
+    { name: "School Website", icon: "⌘", url: "" },
+    { name: "MusicSnap", icon: "♪", url: "" },
+  ],
+  personal: [
+    { name: "Keout", icon: "▣", url: "https://keout.pages.dev" },
+    { name: "YouTube", icon: "▶", url: "https://www.youtube.com" },
+    { name: "Music", icon: "♪", url: "https://music.youtube.com" },
+    { name: "Chatify", icon: "◉", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACTCAYAAAAJIRIuAABWR0lEQVR42u1dd7xcVdVde59z78y8mt6AkIBESqQIYlewoYgoIlGk2EFR5FMQQcEQOypiQRQUsYAlsaAidrFhDb130nt5bWbuPefs/f1x7sybhLyXQp4EzM3v/pLMmzdzy7r77LL22sDObee2c9u57dx2bju3x2Gj/+WTV1W6H79KZem6zjIPdGa+3pWpjmL4iuE88VxPjM1TVk28LwVGe00lqQcpe0uSI6XMiPY4o+v2m7DfeuCwjIh0J6x2AnATYJufPDJw+9i8L9/dY9VU5d6nqOpeweuuTDxKlEarUpeKdii7ROEZJEQAgwAoQRUCGCFNhKEeHByT9ivRGka6ijldYtjer6H0gEHp4a6OsQ9P6jhpLRH5nVD7HwOgqpoltSun9A+sfzrQ8wwn/TOdD3tC7a6iWRcnOTMDqgoRhSoVICMEEgBa7BtfLoVpvq4gYjAsQBYEC8DC56psuIdJFyXG3m9s+80kHTcmtu3OPUafsoSIwk7oPQkBqHpf6YG11z7Fu4HnOe15Ye79wcbQdDIhUTgE9VAVhKAgMBQSLwLFS9EAIVji36CWSzQISFIT37/B68XOHkQKRglMFobjeyVwhoBHyrYy31DbnxPq/vf0CU+5h+jIbCcAn+CncN/6L+wpru+I3FVf4bV6EBB2IaMQCQjioaoRLBRBQ0oF6hQoQIim60YgLf6tG12e4j1CUryP4+eoQhEKiwigACjFpyK+DsDYBBZlSGCAsNzayr8N2n5jzOjrZ9y+7/10+OF+JwCfMNbu75X7V918qA8rj3Hac2SA34uY4cUjqAeJDPfbGwDu0T/mzX37o0A5+Do9Grit76D42cxAahN4Z8BaWmBM6W8gc13CU67fd8Kpy3YCcAfdHl5x5aRMl74kC31vAGrPI1vv9uLggwVgADgIBZCYx3Dqm7ssMsx7hw+ChQrfERpXbDZgSmA4QXAUUmtvY1Tmlts6fvyU7g/evxOAO8j2yMrvTu73C9/g0HOSSHV/Tp0JPoOIAmohmsaT4RpAAZDSZk6bthg0w1rATV5CHcYCxuUYJCBQdA8URQCjSFMD8QRG5X7mrh+ktu3qfcZ/8N6dAHyctsX65bG9K1e/vu5qb1NkTyeTw2kOCWlxAqHwtzhaJnIRAGq2HEy00aVo+IDUEoBoMwgeKjbZwktKLS6ARv+RUBy/QknAamG4DAjBEB5IqOvb1u965VOnvmvJTgD+t5ZavbLcv2z5K1X73pvJ2ufbsieXB4gaqJq43FIEHKkULj+3AG8zmQ7SzVwK2tCabQzADV54lJkb5mtN8eMW5FIDiPEcSBUgD6IASyVA2sGS3mRM+dK2yswf7TlmVs9OAI7gdsfiiw8MvOKDXvqPJqttwecQDdG/BxepEh8tFQ36U4AFNClOKwy7FBI1IEQgIhAZEBGYGarxtUcZxA2umEBVICLFMirx+EShqhv8/oYApCIa1w0uv1J8hQvwNax4XJqBNLHwDs7Y8u8THv2l/Sac97snQz5xhwLgkiU/b1ujN58M9H5Ak/oeWcgRxIPUAkgGLQMHQCVaO00KYIbo+w0TyRIBRARjYvpEhRE8lMhUmZJeIu0BzHrDZjUZ0w+FAyFHQE6sJKASgASKRDV0BA0ToDJGVbsA1wGgwkZALJAgEIlJ7g0vuLYs/lyAbzCnyPDFedloGclF10INmA0SSxDH6xN0fYd5t8/vN+U9C3YCcDts9yz5xN6ZDpwnOjCLTD3JQ4BssOZxi5/noSSAWpAkxSd4EMcKhurg0kYEGMsAG/g8BZNda4keNMr3k0nvJyQPA+UVSdKxrFyiVdLWUTVoz3qBsB/GC3BYI1lYeH5/ImA8L8VDNvSsKFe11k0hm+B8bWII9T2I/T4e+d4qmKoaJrHRMrHC+xCtI8WPa1rAJtg8iH2RDLfxZ+RBcIVrYQvfMcAwYMgCUp6f0ujZ+06+4FdP1Br04w5AVTV3r7hoVuaWn09JbR/nc4i0+lkbR67a4ma1/pybQQmzQsmAUYIGqhPTg4btfOauGwx33tplux7YrfvtvSNRo1VVvmf1Fe1W6hMd9e4dpPe5ItmzRMPeIehEkzK5UIfCoVF94WacQxAOhfWOvmBcZQfxr5oUbkNAkihCXlqf0thLy7z7F2ZMeduqnQDcKqt32bh6tvJDSPtOVdPX5kIeITWkEz8IQNIYhCgJpHj4jTFgw/CeMov2e1jb/sLS8dtSaexNe49723IiksfjPO9edWEni9tTODu07vpfpdBnqYZx4AxBHEQIIBOtNztACaRFJaXh84IRPUcu/FyAkMNYBUkKpvLvS+noc/cZf978nQDcokDjMwc6rPkMcf2lTvqhFAAwRLlZLqNmmmRTkWYSbxQp2FKR0eAlTKU/m7T8kzDQ/Y+Ddz9n6dbn+EZ2W6hzK32LF+yvpZ6XO9/7iiA4kC1Kztfi8iwWQAA10kmwMaepCcAZwFVA0yLaFxACiIAkKYFC+iC0cv7+Uz71w8frYXtCAPDORbOPzNB7MdJshnf1pj+k4KJqqo8CYFFyLZK30XFPDCMEBmv5TquleaV0/E/2nvj0u4meGDXVpb1XjF9XX3xYCP0n1EPtMGO0W72FwkGRRV+ROC7JFJdjVWm6G81skhqoWiSJQkLSn5jKhftP3vdzRG+p7wTgRl9329IPn+ix9nNgP9E5KvybxkU1TUd7kI2iMd9XLM1EFswEIQdSutWg47uUTfjxQdPPfWQT/liysOd7Het06ajAvZMUbqwkpVEuaHfw1RKRJt5LYqwVVbiEjYM1tSTw8pIki/OBdFXQyQPV+0/uOfzwkeP0qc6tPLj6wWdXXe9JTte+iq0bG7xAJAHUQsnHCg8MENrj9SFXpJoaQQuD1MBYBdR7Y9ovH1Oeef7UUe9YuxOARbBx6/LzThNd93Eh1yUBRUI5NCNdUm4CUJtPebSAqgRrEmjMjd1HrN90vnT1s3b7zOLGd/zzvi928ehVkwPVZzqpzmRK9gshTAvkJihlo9W4cqCQKCmBCMTRmnLD8moCFQKHkBvhASLbwyitJrIPWDb3EvH9xiV3tmcHLpw59fVrt/fyrqr2rhXnHha0fnoutSOYUQrOxpQ15QXYEgC+SMJrS7JcoMIgMmAyYAJStj8l2eX/Zu5yzsL/aQDeccfc1I2+632CVbOVskoIBgoD1kbuTpqplkZyWWGaCV9igbUW3tm1KVe+n4v/8qG7fvFeAPjXXZ8cG8atm5nJwAuUw2Fe6zMCZRPYSgpiQIEgHoBAIICYAu6CVjpWsxQGhrKCObJaDBsQJSABghcxbNelUn7Qculmq503JWHSP8fnh94/depzatsvaLmmM/ibj3VY/17R2kGqhCDFsRa+cjN9A4KSg7IHIwCSAlICsyJNAhDary/Tru9+6pT33f0/CcD79LpSbekN53paeQ4olLxPBpOuTbAV9ViOxfm46qaRbWzrCJKL4eQPFl2fPnDyF/94y7Jvt68r/fMgCfWXhqAvEXL7iXHdMIKgAaIyTCGEQGoj/EwGggNJGSwW4Cw+CqTFzUWsuIQ2wCiUMhhDSJhgKIW6FHCldYlp/0+qnb+2aP/TpPqe90ydOmu7gPHuZZ+a5rH69FyqbyEjo53X+BAVLouqjbabWk62xXUhIqRJBcGV/lXitrfOnDLnrv8pAKrOT25f9McPBV7xIeH1aQiAImlWLVhMcxl5VGWWBNYa+IClAF/S1t155bp+3+Y1PzJoOCbn/qfD+lFQgRdB40/DM2ehYU9aQQgck9kMgVGFkEINwIbBSItUTxUhT8Bs6qLioJWcVWqK4AFPRkNiiLutVlKLjv6SGXWz5Y7vVULyy/0mfGDFY00Qq6q5Y925r5C89kEX5HnCdQTNAAEYSZP8Gv3mIrnd/MpoKdO0DHXJDSXd5S377fZ/9/9PAHDuXDX7PP+8M0Ooz/Gal4N4EGukwTeeWG0kjzckcbIhiGbCTL9Pks7P9LpkfYb+k3Ouv8rpwDQq5SSeoEIbPPha1E5ABBLd7EkHMNikSGwVJITg2gTWrGEpLzOc3GvIPkzkVpOnVWBeE0xPj7puD5V2NWizRr2xrt8N1IzVZFRiunYx3LGHNW3dJZPckfel8w7d9axF2+N6Ptx/yaTe/vve6yQ7jSjp9j6LgYiaIoBrqS1vkIExgDJKaQnk0z+2adeb99r1/EVPcgASbl98/ru8Xf65IKFNfNr0VSL4CsBRBCG1gs8SRLUXTF+vk/7KI3txFvKTJAm7OsqRq4u/6qmZmh00oa0kgqFPjRGgCCBqB2mysARzd8W03WqsvcOwvae9ttuCAyadtY5iMq65/e7B907VUs+bM+NeoGTHMLOD8BpDpXtQt3/uwJS/PH/3c9ddf/1sO/4gdK1aN616+PTtlwqZq3PNfqvufm09r36CeWAvF7JYkkSjemI3zBo0rgvFxr5ymiA4/kU7TX7bjCkfXvWkBeAti859rVD/FWqqo4IHoGlMJTS5emmMcskXkW9kiJAhiMoSWPpur/haru6NQtlTBXV48ZAmG8Zs6Pc08mHgLTzCABAhsR2A549NcAd/6jlTz6oNF9X+4t4P7ULlBfOoLX+21xBrtqAmwUFzm1mUb7Uh/fao/t1/+Mx9P7RmpG7aXStnPz336y9Uci/xwUFU8SiC7SZWfoaBYQNj5coJ4SmnT578gYHHG4C8vT/wpsWzn+N5zedhslEx4LCxytEEDDcW3aa1EgBCqjnCkpoJ/17r+w7v9+tn16nvqbWQIQuAqAXEgqTgy4kOphAl1lQjLWrLdhGCaICE2vPW1x+RzaVUXPnho7O23mf3yHrkvobc15H7OjJfRT3vg0NPyZueQx16vryu/a4f/Xbh248YqQVm3wlzbmrrHvUWwHwHmggjjdUR2EEg6sa9KQwRAy8ZnHNvWi4LzlZVflIB8P7FX9kNqF5sjNndhwBFrNUOLrtJkccqOG+Fn0bMEEO1unrXm/cdUaP6Mx05DsHFdIkqVCL/TtVD1YOEQIGhylsHPI05RRYD7+oA5Hlie169uXMT3zOZYKGBIUJQNRA1EDEQxH/nuaDGda6Wq4fVqP/qax85YfbvHjyleyRu3Iz2OYt3m/SU09Ok8hlCUjcmxPxg87YWK4sWteSCyqYEQBNWCh+4bfkHTn7SAHD+ksva+rDgE8ThUJdTM9jQRp5PGUDSrHY0LKAy4MihPx8o97m+aZlmbVmItCQSBkQAjT6bIECKUEOUIdCYjw3RMqoGRI8odvzKxoayoMDHd3iIMGBM4kz/2dctfcv44c4v0fJikyUwaqFFHXrQiYlHFsjDQVF1hIzzsd72zM7t6q/+/J5Txo3EzRtHZ/RWJr74gjQJ5xGyPmMLPmQjhdRYXxoGgB0gNrKNQBUf8o/f/MhZz30SAJCQYOF7hHrf6DEA5Zi1Z2WwNGjy8cYTSfT7xEJAyODQ43vQqz2ccQ2BPVgEUGmCTTXy4UhNsaOwrpEzqIV6hjEKJYaQib9TWAKSgl2iBCpA6UmhapB7B0lrB2e5f99wXHoujb8+z8NyoK1Y7j2ALD4gvtTkJZIGGHUQqSKHo8zK8ZJWP3X99VeWR8QS0pHZ0yZ++WKLUR8hlQFjaDAyppaMAwiiprCCBO8BY90usOGi+Q9+euoTGoD3rvz48730nU2sRqTB6DWDEWqLc9ygrgsL6sjRl/ej5rOYQIZCm+ZKm/T2+CcUS3DcSQMgjACB2BpEGRQqt1uXVG0goOW9Cm12nwkIkAQQBlCHqMD7ErzWT7v24VOPGOocX7XbZfcD8i1DRaO7MlQMNBiQ2FieDQEkHqp5ZFuHBHkQBM7f2rPrX08bsUiSSPaf8vlLmEZ/TAPV2dTjdW6sOtJekFsbD6UHEJC7DMTZM9msn33HHXPTJyQA71nyuXHVfNnHTVod64Nv0oQ2JJ83LlRhuViQkUNP6MOA1BBYEKjopRAtqFUEUYIoNgCeaihAKQgqsFZgNF2X6oRPtNupR6fBXlsyhc8oAdLcBynyogEICg0EEUEeAjStd9dl9UXX3vuufYY613Y/6vOc02/TBBBVSLBQCIR6IZRFf1AQXQEhBLFwAvhkgHNacdbP73nT3sOlWH517zuf/5tbTmzfRhD69kkv/YLh9HPQ4A0Xy7EkhcvBg+xxCkXfCSFoDjHrT/Sj55/0hAOgQimTVe9VU3tB7rRYwbT5lGmRCqDiT1CBGCCDQ2/eh6pkcCzwCNFKCSBa0K0alq8ZQEghIsSQAHgimISQuOTWTp1y0jHTvn7eKyZ/8REJcqnPqL81GxgpTK2lKg/Ax3KfMpRrqDkPKdG+9WTdl39x76m7bOp8j5xx5ap2Hv1uBP5rmqRQir6fJ0KgHIGzQfpU4XUGCOqhBqr4yXXumzXUtZxFs0I9rDnWdcrnr7vvhK5tXY5TO+NCazu+zqyxpEh+kMjQbN7SIi4xkc6W5KmT/vNuXXjR055QALxr6XnPFx54t6qFSiO3VyRF2Q/mopRi2MEERwE9rh/9oYa8EVSoonD7IFB4KEJTtWowclUhaCAYtuBQFus7f9DBE497xW5f/WUDYKOX7HtDkNI11pYggdFQ6IifI0VgwgjwEHVQiZUCBaOeA5JUX+zTNV+5fsVpkzZ1zi+fesUD5WT3N7Nr+1nKDGaPIECQMrwQBAEq0TJGPzHmDJXaECg7ZNjsZLKuV9qrp2SsF1933+nbBMKZE9/TX2rb63zS5MfWaPS5W1pYi+794ulkQFN4x7Cpnya07Nz79LrSEwKANz988ahc1s1mWx/jXRrFJlhihNgsEdEGCXnPiv68ht5QR84SaUZK0R+TmLdqRK2BtAlOVUAk0rUMWxhNe9qp64Jd25996st2u2yD2ubhh8/xZTPm8z7j5WwsVAgiXFjV6AKIWggYwnWoBiAkgACiOTLnkFP11Wuqy75+7dIzd9/UuR816QsP7Wr3fVubHX1+SdsXlk0HDCow1AHxaUtOMhTpIgsEBqMybFXESzmvBo/c1t9aM8u/uK0g3Lf79DXWTDpbpPQPa0uFmJIOGgdNmhFy7MhL4L1HoP5jexfd8LonBACT8rITQfXD8pxBHKCmXhi7ohSkthlUapGOylyGvrwKRx6eQjMqbUSoDZAE6KOW4GbNONgFhPK7jp72rY8/a9wZvZs6ttdM/9rNhuyl3OguK3zKxudH3zKN/+d6EewQiHNAFbknOA5HDWQLr/75gvc+b1Pf8cxdP7TmqCnf+nh3acZRFZr4lZKWlidgpEkKtjHFRMpgtUhtCsldv/HlHw6bawzUFUCoYQDe1N/cr6s+Pffv76tsy/3Zf9KchxIaf473boVJBCpFma5J4xKAMoDy4qEEOPGpat+Z/1rxmUk7NADvXvapaZnve7dY5QAu2MkRd4yYZiEQjHCTdVJDhvVZPxyKdkvluPRicA8NapbKoBWBL/5twVZgib973PSrv08YnmVSybu/Sp7/hYQRTEy9ULCAcBFRKwJMzCkWFiIeTwRo7hSBq8+t+cU//NkDb/q/W5Z9Z5PBwUsnXXj70bt+5YyxnXsc1WUnn1OSzl8m6L7H6th1xrQ7y6W+NHTNL8uod8veR18z1PFef/31Vgj7xkApIJcAZ7NT/bhVH547d67Zlvt0wJSP/sUYfAKevWEuqlIMcF6URU2zdqxIkOcMk9YPTPIlb9mBa8GEmxace6Gma8524ooc3YZIbgYAYuCNwBnBmtp69PlqzL+RDpIRhgxwGJGv4kFSBqiEJBkA1yu/9/XnvebkAzdfx7zmwXe8pBcr53rOR6uPFFclbek3BjYlr0GNLjQCrBWwt6Gko39Strt98qjpn7xluO9cuPDvlVWVG0evzFbuTqiP1dT2cG967xFPmbNyuN/76d1vflofrfpzSDEaIY+5UmtBoa1elrb3vv6p3/76ttzgZcu+077Y//MbJglvcF6hkoK4WlSi2oq6eIBKCcQKa3OoqyxI3MQjDtjjI/fucAC8fdFHD8h01a8pcZPy4KPlG/KDGd4CPW4Aq6rr4DhACtFlalQmhgIgRUvIIJAmEKRgU4UJcKkf94bj9/3eT7bk9ObeO+vDddP3sQyBlHKwGJDaZoS+afCHYpmyzebwsmWwLy8spW2XddlpV710lwu3G839uutOL63ffenlWs5PrgUBFz3DQgCxQcmVV1Zc11HHPu1b/9mWz7999Uf3yWpLrqEkzPB5qVh+CxY6ZTEqlgQwAhZCwmUAyecO2uXiD+xQS7Cqkpg1b7NpfVLwClY7JIIVgBhFPeRYV+tDRlJUHxo5Oom+11B7M9lLkWqqObwASEKS05p3/27+ltRYFVPk6V9KfHKNTQx8aINIqTiGofdGmiYGPwmCJqh6QWb7p/a73k+s6l/4qx898NbZ1z1y+r70GAkHOv+ypG/62nNDkr+xFvKmexAJFgqvOVDqn+Co/yXb+h1PG/eRu8mkH9cQ6mzyoud/MBCJAbEWfriFcg7RvhNuW37W/jsUAG9bdM7MoP2vCxpiQ5HqpkBaWDBCToKerB/1kENYm10YRZfNZqr/piWSdgBnUAVyn0BMOGxVefEWFdKft88H+0a3jTubsvKtiSnHBLkOz3wh5cKyh4IMYaBSRp63IQ+M3K7bt4YVF/S6pb+ad98bL/nFQ+84+rd3z55y/fXX2y0G3mzla+897cCfdN/wtRr6P1yDs458pK3FKnf0kyVKAjt10x/LjZ40eeaPoaVrbeIAyooyQaOxqchdqgUIcCEHW54cpP5WHWHW/FZ9+I2L3/cpsr3nOMdQlEDIHu0/UbzBwkCP1rCiZw0cCbzRJlucixssw/ROa6EKxYj5RCEPRQIKFaQ2ALl/OA3tR56w/0/u2ZJjn3f/qYcN+GXfV1uf5L0UUmhDPJVKkepKRRmPqMgVmuIcHaBAwgzDBhzKGVH7Aqaumwyb+ZVSen+FSw+49ePXcV4OHR0dQHs/cr8iNZW8a+2afP/AfUfUseplgf2UugOEByDkYCQBFz0xwjFAKqcA9XX8+E37//gxpUhuX/Hh52T5kp+RlXHBVwrCiC8yFsWzUyhzGWuhQZYY3/myp0+76K7HHYC3L/7Ybpks/x0l7ql5oZfDKptUyFOKqZRFtdXoz2tQFmwINVP83nA+YKxYRLCWELgWxRulDawEUwowuVxVad/3lFlTL96iJqC5d5x4QpXXf8XbencIw8h/qAEhFCTaVsX8xmaLHmUUjGSBMSkMl2K+kihnTXsStK0zlLqo1uYQNCsrqp2qMjqwt05rsWNPbfGd0fdlFbCkEFYEElQSgunvuu7E/ece9Vh6TFSVb1r0nos57X+vd6Xi4dJiITMgSCETZ0EISI0BS8fHD9zlc+c/7kuww8CrwDQjBIoqVC192q23RiLPCtWsjoG8Hht/iveQKqjJy8NmuHshKgQIQX0JFNJIy9I6BDlqHnCkbwg9952ypecwa+bVV6fp2HMgaY14UB53wz12nsVEOMd8oZRipUdNMz0UIPCiEDEIksA5QZb1I3d98Hk1zdz68bWwYkZ/WLhfvz6yb58u2ndAVu5R8/XxVd9va/kAvEsgoQwShvEE9hYqDY5jUfuWAFUPEQ1E5jE1OBGRGHR9Xb1dyEYHSaukUfajeU8b7aoKH/Ljblwwe8rjCsA7VlzSIbpqFic5aRFFsnLRWxtBF4EXl9k6PNZkfXAiEEFRqmokgGlDUsEQeyyH2Jgf5AEIAhBsQVIQaPAQMrZO4bzv3vr6F29p9fr4Pb91WVnHn88oVZkbmWkq9AZDMVUhgCSARMEhMm+0yUWMICXVwj8UkEqRu4y1VpEA1QAXMjifwzsPn3sE7xHEQxqZeZXigSQIBQTOECiHhnJUz9IAECNoAKDrgMcu93Lg1E/foUivAivEaIy0ITH1pI17G0t4XnIoy14EfenjCkAviw4F+JDgqUW9kzdgvFDRhkAM9Gc19PmsSKVgsJxW7JswO0PsXPD+XJEa4aKqoSDkcE7hTTLOc9/F8+58w35baAX0hL2/dXHZjz/T+Lb1YMAVKnwBoXjwqVk5AZqjPorXuAiiBsmt0EIwswhwhBotooPVnAY3UQpaWbQ+8XdFAwLFRHysm0euogAIqiBYqMp26mRTpNx5VXC0wJAdJI9sQGKN5BERgbHKHvXXzdfLkscFgARA/PrXWltuF58AlBdpihanXIEixoALAb31KnI0Cv+DEraNXQqCweb3DVM1kUwg8b6LBcghC1VI4p7W5wcu+e4/T991S5eiE/e78msVdJ3GoWMpJxZCg7Xp0LJ7BYJSpOEX+wbHKK3/lg1SPNKSUop0MBn8f8t1GPyduJwIMngwXOGjSQZY5Zs2FUlvU5luymfvNqjMZTKFNmGDwBqaaRlVBhFD1IPZPRsLVj3tcQHgTQs/tIsif4ko4girZseVtOgax12ZMeAy9PkMngpj0rQm23dHSKEiEKqi6j1CKoeFyqIvbDn9XfHGmVd/v0vHnFj2NL9sGAKC42i9Gu5RZB7KRtSwETovoRjzIMBTQNDI9CafLPZZ+782PoPvHXbai676w2m7b70NVCSm+4c+d6u5iYDW+XjUFMkMwYNtfSzb9a98fJZgzZ6rsE8J4gDUiwjQtFC9CytJgING6ychqgwUce6I7YUsmYei7jLkVDt2XX39V+bedPr4Lb0Ab3jaN68fnUx5Q5vvuDqRiqekIM0GLQAeChfAo6WzZET2WI+O0iJKdUCBElXAvnztm5/z3UeNaMgqi46rdS5+0zYlpye/6FbD4beGTDQkXPSNNAc10qDONjuo9L3y7lUXdv5XAaixfexIk5SMwEM4xGVXBxugqWEpmFAXh96sVjQLRYdvazrWtq6tspjPJglYShANyDWgxn2z+u2iS398y5kTtvQivHbG5Q8+bczzTu3k0aenefmhEpVhilSLhkI6Fw03Qkd0l8ZcOxEkakG97T1tGP/1jZNdl1x/XEe91HdQltTfdOkNJ07Y2htPdLi3pv3HLg8+BmOtcNhQayYEBRgzXf+6mf9VAN6z+oLJQrVnivrC8bcxOUuNSoYUNBNCYKCnXkVNXEFEwIb+0Xa4Ma2+ocBBJIoQqY/H4zVDDXVUufa6tbzgiitue9ceWxwdTv7AwIn7fe9rY2jSseXQeXWi5VrKpajPFyKnUIRiZWKLfdit3CXmGFUZCAkSNUik/eLXH3LZzRsfbzmlaZkmM6Ri9shs/6u35eZbs8vfiXE3McVacLPTT1smDkT/1xjTHjh7wX8VgNVatn9QP10kZp5VTIuvQI32cigAJwG99YEYzWlR6y38DSkY0VL8W4r5RgKGEm3QOhkKOpREYldz1w12IJCLSzAIBBezKCD4EFD3iprpPcrrI1d9+99vOGhrLsismd+4Rbv2fnt7edyb2Ff+YTRRY7jwBRmKpGgLRYuLUai7Nntw6dHJ64af9yg3ojingpUdU1WK1LSDQvJDg/aLN0U9y1hfxqatOyDA2uzky+af0ra1N3/mxLOXM8zvDDGYuQUOG4nDKwHEEPIv3N7R8GZ8wN4XGGtKIlRcYgELg4oGaFLbXIJrIUfV5zGd0UhDKBDURwAJAMkAVUgAyAgA/o/R9PfWMFQEAQEBPiZjZbhEdazXNgKEQIWylRoYGJB6+CyH4/5nD5g137viXycdtTWkgbdMn1M/Ye8r5k1Jpr+2uzzmjATlWwwZNcYUeU2KiWj1sZtPdNBnVCAIFxkAbaaeIsk2DrKJZlQGzzEAUvy+UoClBOSTeR127BknPevLjyLdfuc3J7aHZN0xylVorQZD2TPg+5+5TclpHf07l2nGzXkkLc3srQlpzRCAA0oLF079rwDw7wsvqoDwDKJhncR4AQmoZnU47+JNKHy/UCScRXxxzS0kRCjDI5TVfLHkuz8Kx1WogYQkLq+iRUebDLPrkD9TUXi1qNVTOCN7Z3b5d74x/1UfueZvH9gqJ/qomZ9bftI+V395fGmPV3XTlPd2aNuf2hjVkmFYYrAaqJiYsiFFYAdHDo4EORS5SpxyowJX/NtHvguCMLwSvFIEpw2gRJH4tv5S6P7spFGjTnnj/les2NRx1UbXXiCQQ0PwUSGMS6VA7rXblBU04+YT0d1shrdFIgommpgLHfBfAaDVVZMBmiEyHG8ult0cBP31GoI2GM0NEaEijUBRWChQggDAWAUH/vfY0HntqIOP/bsV8ytrbCHZ2+hdMNt8UooApTrUEDLPyDgbPUA9F6woP/Ctb84/ZavzWcfO+PLiN+//nUv26Nr/mPHprsd1J2Mva9NRD6RSCSVjYJlAHFndpIpEAxIJLX/7uEt07mO6T6IGIisSCxhNXKId11dk4gmnHDT3nGOmf3v9po7luvtOL+Wh791IKA0S2eVeCJ6rL7viL8eN39pzO2SXD6yG4h+0GW0cVYVJYEC15/9XAJgm2QwvYbK2AHDj+WcMAEzIgkd/VocU63FzECQsICaWqqDx5+xA4oVD+s1Zh8zrmUWzggmjLoXDgDG12KCkVFQ+aBv3ItulkV/ngoEDUWaqrx3gpT/5xo1veOfP58/eap/p8Olz1r9uvyuuO3mf779rvN335WPTqW/uoDFf60D7TWVpW1PynaFEXTCmDGPKYKqAuQSiEpgqMKYCSx1IuANlk6AMW69o6aEOGf/9bp385in13Y97+6Hf/PlwIxYeXv3A68W4l3nPhQcqyMMAxNT3HDD+0G15XI01//DB67CrHWIJFaZ68C3LPtu+vQA4JH9NJT/YJkh8CwA3xaNTAvpdHXXxRe4vUtoHhWQNqBgoEyTApA5aL92T1sf9svkZt3b9lQ/om2uT7C0B0a9iosegAU5gnxSJ8hjNiRrUQ47E+qf0i16S6z0v/saNb73w7Qd/c6sHuxSMlAcBPEigq6657fSJNcJUITy1Sv17opQ/xTs3XTWMccEnELHExltj64aSNUb5EVV3X8W231Wh9ttn0PMXzZw5K9/c9379TyftU7fLPyIJJ94rwEXDFWWANUbZvhzAL7f2fErSdvuAVlezofEadEgLKOIAdfuY+uKpALaL5jQNlf+7aclp3+U0nJBnQxfADQBnCA+tX4nFfWsRiApNJm6SFGKVRCBk4OBQKQnSga6Pnf6cX3+k9bOunP+mvfv8il/lNpvmNRQFfhryoHWzIGkpMTVSC4glL2ILaxNYDcuslr4z2uzyteMPuuyR7fVUq6r5zaILullRrvu6VecNJTYkxriyJrXDpl3Qu7WDZL7xtw90Vs09V4fywKvqDlDyMNrQRnXgpIwka79lDLpfeNKzru7dms++e9WFnX3Zvb8z1j7TOxn2mpJArI5+w0G7f3beiFnA+9d8qVPVTFfJsTnKoIggc3lUPQCDi/ygQCHGA5KCCgkzUwJcza0sU/uPHhV5HvLte772r2M+n3u9WEzNRC6gHdr33IxnEaIWQ1G3jr3HFOtaUHhkLkfOZnKJzQdXu6Wv/sbNx3+zLFPmnnjwRY95+mQxRnWY+Rxzturzfj7/lLZH3J2fym32qtxR7DdGDkgaKfRI4BBA3Dejz5X2BHDz1nz+3uPO7r9x8TtuYqLNRNIBiW1jX/f7jKgPWF3dO1aVdwuy+UpdrgEDLoOCwI18XiMHJnEOSCN5zQwwkj/uW3/PJhm21o3+lhX9PZtIilQ05NWKzysS9oGwidzg4B4VtUxBnwpNAfMo8BYfGgUQPKGa56hRde8+t/Yz6/yDv75s/vHnf/uWk2ZgB9m++JfTxy/wiz9XN+tOc6hCC7m6wSb+IqgRQWBtq5M/eFtcCkLHLSFsDioMsIITP21EAUil2kRRGT04q2OIpYYImXhkoWgyLxgrHihkNBKoxtyeQBAclMn+5vDDNz1K6+3P+2ZfGvgC68rLGBaihAAT9f5Uo+KUMkIBqqDY5C4aCoUqRJkM4RbGCUdlBCl6juHhvEc11NHPvXv3YPVH1/l1v/nq/OO+9IObT33uHXNnp48X+K74x1ueidKSH9SNf5fTlLy3UHWFP2ZiLhIOAVksEzIjUP7sbbLavnNRCJox07BZDyUH4bDb3L9fVBkxAEoiuxnjy6qb8YuJkeUOLoSWUhsVuigN0qm0lNJAHNI9h/vI057/639aV/moFfjIEImlqYCGfFtrjVmG2DcUNdrwtcb/Cw5qSz7R5x55nqPm+6YNyPrTl9eX/vKG3e/94RX/Ofnkuf88c7qq/lcG+3z7X+eMvexfx763lxb/JDdrXlR3OXxIoJoMW64M4gEJM6677otbre/S1lF+GMBaGnLRi3UqiSI+u+4+uXe7KL9u0slizXbxFKwiNAOKTR6SKurOI4ggFPXhxijmRn1bmt0fAQpCnvs3ffG6t3z/jCOvHLLRhXp3v9J23fkcSXBS3cWnncgBVCtSO2kLz2abk4XN3280UjXImc4beAoA9XbXqf815MyrB0zvgq/NP/76K+ef+IcEbbftUp788OEz5/RvP9gRrrrh/bv3Jctfud7ffXJOvc/IkXHITFQzoFqsngyzKoUA2BD2WJTMnwhgq/qW84RXoI7VRDR5U9eVaFC5TIJOgGRdAJaPCACDukk2ZQRPm1mCERVGC5V21QZ/rmA+UyStaqNo5j24xLvlYe1ps2fPfu+cOXM2GXKdceSXs0v/+sYLfH3V/klaPSBXC5GkGGEaqfngUFSOt0PU2nLBC03WpteYewbBkAtuWgp6y4A3b7ame9X6gd6Hvjr/+H9b8O2G2+7q5q4HOjBp4GX3nVWnWbTZA9O5ar43+bQu6comZM7tnwf34jXywItrYf1T1ATkPtaJo6Ksb5bIhnvkglcY5fE1ZFsNwDXr6rX2BKuG7PNWKpjZ0UkjYOQsIMCj0ExjDHPCqsi9QygAyA0aWdEtQo0CPEcLSBqQSxUmxRvbD7/1aszBP4Zeir/30Ff+eNwZ1VC/OphsF5V2KLWDKC8EdbbjoEDdIAEagV00aYOi9rTTgOAsQCChlRMMY0Ii9llGE1DOvX2msjK1i5ZfOv0NS79y0+uXaKC1xqR9Kaf9bEoDKZdC7rwJsmZM3dUnXkpv3NurPNUNZBM9auPEOutRh4iH+jRKEpOHIo+hlZYgaqA83NBOAyVNAtV3BbBVKgqrpu3nOpYuXzm85E6jRmwStmb0iABQVemmBe/toi1ogBEAPkjBSEGLD9hY4ULR79MYjmXhhYDUjRb0nDl37vtOmjVr6JbKd79o3p+//JdjzvKy/nJh1ylScBEpa9GAfizpT93EGQGqJTSU/ElD1NdTjpPZKYOogwQgdxYED0u2q655FwV6SpzypCBikGcwMSgjQFlVFcSBlAQhxEfIa0BQB+QN/ewWSTs1AGzsVWlMyBwOH6IwicKQ22Nrr8gsmhX+vfiU1Zt7SlUBIrGMfOyIAPDOO+9MzCjqEvVFqnnoWyiqEYA6OO9Nm0010ZpEP5BB4OKCMurOwVJ+9IJxd88C8O3hDvD0F/zkh5/902t28bT8U8KaaChHpQJ6jD4gWuYRb8RLFmqIrFMTEEoBUqjNG18peng9FA5BHXxBLYMv6t9KRc9wlFlSFSIyCM0x3A7MRVcdCs0+SeNnUF5otsSIHcWsFUYoBvsMhREPJYaH7rJNV0RpzdDXVJoPLhlmCfUxIxIFe39TIghtxRyg4e+fCpz4IvXR2rgTI1UpIk2KLE6I+Pi0B0Vgn1TT6tmf+tXrp23usnR1TPyS0c6LQJXguRFdh0GLq7GDK2iAV4ktoMPuuhGrBgXZNO4NJzYOs0FMshfkVwSKQVfRcqoNHetG/6mEgpYVmm2AQQoepMSfQ2PaKjbTmYLsWhBtJbQcD4oDLrRiGoTYIXZSQYDHgNdtA4eUeqCFtC8GO/lAEt2oojoaR9n6rhEBYKm0LNJxQZvRb6GCbFrw3Ip5v60jlHVjE06D/LLgFIHCvpxW3zf3uOOGdTZPPeRyN3b9Hh+rhPZLjKoG5qIfJIoXRcX7xggHHt5KbIlV1IbOs7b4mtRS1pNCtqNQeNWWwTAtZ68beaq6YUKtqYjQ7L2gFtWq1tehRSVxM1UpFYTA0EDb1LshwXqAAWmAcOPVollphxCSEQHgQKpMBLPhBR0mMRkbfVueYGlpnxyu8ZygPqBO69/y8Gk9r9jcgZ569OXVPUL7eaVQ+jpzBUJmUM5XtQnEOBNER7x3Y0fcAwAVRoK2bdT1Swofu+WBgD567Fcc7ccjAsCxXCv44VvQMFfQx6VlDkezT654YodqQWRlBB+Qp66zH9nHP/abl25W/WnW4fP6jR97tq1Xvs7KShwglEPIIVAsszXkNTBC7aA79M4G6jFgvL1m20gUcWByTLcMTpPflDFSGSEAOhfVMIqIeHj7V+jAaJGAbmoBaKPBu3VM1ka7AqQJMsfwJXeAlOpzrrz+TZudJnTOS+f1jDXT3m99+UITkpwhcUQCuVgtocJVwzDf/WTZm7X36AoxWxi1f9+jN7llmyLSRBUkRaTb6khtSFclIhjePkO2HvUp1c49gwAuftFmdPSKP4MWpyHBoY1W7mH7OkQNSBV57pDBH780LH3blhz0ew6/tF/XPmd22Y07txS6ehNKYntAY7wD/jeWXGktc0JBzgbj274xa9a8fJssIA2koKwpi1LEgI/25rUlZ7W9AdhdD8GQybT55Ztx2Ik2MVRmC/wVFSgcjAjYEbyQrWn9/E/8+mWHb8mBz5k1Jz/3iJ9eXMnGvbvkOhamSJtTIf93/D40+2+sZXDg+bY6/lfbCgbRvg7mvJhoxRulqVreJwoQekcEgI88Ms0r0Le5qnsjHGeKaRcJg4NlNpSwGGKHQuChQcGBELzAWZlYh/vSR3/2qi0TGgLp2UfOu6rku44v+bYbymwKhavCGdhYSqM5L0S3XB9pB94bqkkEAw3s2MjFH3zNN/u2GQwGXaCY3aANIt/WVtxGas30jAgADz/8cA/1PUwMGq4UpwomQWq4mYZQinrOTXk12dwSzNFn41i8C84hlLOZ1craL33oV0dM3tKTOOflP/t7e33M6xNvvs5kPIyBeIVSQEDsC6E4bn2QQzdMg/iOa/Ea4kcNFS4PqCAxKYyk162pl6/ZdigQVEujVNMixdTSotkc82ViVSjYkFDXupGjYwXp22C+2lCVR2ZYNoNN6M3UC7ZygPTgnuUOSMKLYKsXzb7u5Vuc7DzzVfOWdLtjT+/QcWeUXWVJwm2RlEpUzPLNC829QQHwJ5zPR4JAIU6Nl/jweksITpan/aU5Xz7y19k2l8P1PwlAkzGs7HxDgw8+8zRyAGQqrRKRzfqZRgltpVIsNckg968ZCW+lX9hwcPPcw7M7Prf9n5398y3v+D/jyDOy81567aVdSeexJdjf2tAO1o6CT6hRZq3FeX/iBR2NgMMXCrMEBAhL+VMfec2vb34sQLhn9R/KqrpBF+SjjWSRKFd1qS2vGTEAGmp7RAIFsGymSKaoJGn8ENEmC6bBA2zkBbd0b+rtCeA8wYHfUTf3f+L0607fKoLlB1708391yrTj27X80ZLH2pQtSG2x3ANCrXktGupZ3+F2EoJRILBHYIXVFGWXfjNZPuXyxwqEvF7tFtXRQYZlOxQTONHLbNaP3BJM5QcUqNFmIhEWRXupjIR5UNFgg+V3G3T/GnozIcAHT87gve163wVz5x63VdT4M19+xdrZr/j17C4uH1Px6c9KYnODSGMPUXO5qOXiCZNoRlBQADwYZBlpXrlurB997py3fLv+WIEg1k0h4jFDeV1UVEeYCcbQCvFdfSMGwMSky6F2DRFvtnJaSRKUbFKUv7AR8B7DkkM1iFQRxLGngQ/cUlr1idmXHbVVzeQKxblH/O4v43tnntiFMW+vhPJNZbGwzIPCQk+kZRiR9FGidth6+y8rrvOdZx197ertQol09T2ZtGvI4kPxcuwZ0UX3TB3XO2IA1LWj14DMAt4MAKEKaxjlcjnyODeO1obs2dj8HihBIIBDDSJ1Uy3Vz+rZvffzH5z7kq1m4r5n1qX9H3rFtd8dE8Yf3YWx51pfudcYBrNulK7RIfpKNhOVPupct/R3tu77AjPUpEhc8qNunviO84/52ca60fThbxy5O7ZhuIyo2ydJmTYzw6cxZG3xLJoVRgyAM2e+p9+S3s/YnD4LwRCjs1xBc9pkY7yWSiFjtm17CJF8GjWzFJk6BFs/1XdULz3zxy+dsC0ne+ar5i2Z/fLrPt3dPuoVbdQ9O0X7g0wJyDQaqRQqJkbPhQWXjcElOvh3k34WpesGO/CGe7gGl9Tm+capJFGkqKCzkRTq/FpIBjNgkYQydX21W0unnPeKq5dtfH7/d/WLp2ft6w/cWqKk6vWWKDw9UrFo6KqXEoKzUClvtyGGPPQP7L3iNqOYRACD0d3WDkNxsFUcQI3mDNptTbJywYPzMPAaB7BrXeDZv9GVer9z3rwj9tvWkz7/hb94+BMv+/1Hx/Iur+g0o85JkMxnWE82AQwQqGj7RNQpbFC/mro1aopel4aGYZFbpCgVF6mjQ+1a9Cc3htQqWiK3Io9a6AQitr4mpowklBd3UOf/PTWd9P5zj/rlo1Igs2e/0MLWTq9TPrC11+POR/40TtTv1SgkDJ33JficcqPlW7YXAIfUhjFSud2hJ2eDVGT4kkhXWztK1qKeOyi3jDfYnn0bjWgtd0hTe8RApX/3D1xzxAc/+5rf/HxbP+uDL/v+/QAu/OJNb/nm2tXrDs9CbVZde1+g7MeDYuM6JD5Yg1y9OOaLmt1+DcnMBgfQNGeuPcqHokEOxyDPr8gZFFUNzwKlBIBFYlOwx0AltF/TbTo//8GX//Smoc6luj+9ntm9Iu+tXrzVy28yMJNUpw4bAbOCwDAJLTdkHxlxAOZ5eFBLbjURTRnaokexxbYkRXe5gt56DSgUDQBsV/ipRmUFKCHLArSU751i/bfPveaFF6Y5Lpkz68/b3CJ5xtOvXAVg7tw7Zl9z3/K7Z+a67pWZr74yD+5AWC3Fvo1oEVEQKBqAISpC6Sa4Gk1NGELEZrCyIETNJq5GAsAQkMCAQ9KbauUPbWnHN/abcuDvZ82cMyTB4Oy5Lzo0T+qfc75257rKXUu29vy9VJ9tUpSDG+76K0xiILnei/WPvR0TQybBim2hXlRZvfSua2HMi9wQgjWNqqGzCe5eshi3LXgYzibRYxAdJDZuDwA2mYbxWwMBlgGrRhIt/SyR8uwLj/n97dvr+z738+PHBVs9tBr6Xu5MdnDd+72dmjFqOaoTiDR7XpqDaIrpUVSowzauLhENUkiY4uwPEVDRZMZkQGwAb6Qd7Q9UjPkNq/nRM2fs+a8jZ3x52OrG2T95wT6ZqV2NtuQgHQif+9Jr/rVVM37vuGNuWu3+/bVJipfm+TBLHQWktg2SlS46ePfPnzXiFnAqnVm7dekZ/w6ov6jxBGzKQSUoEhWM7exE2dpiRIOJ08lVsP21BCL5PxEBxCKHYV+SY+rSd8D7fv68j+89Zd+rTj3kcvdYv+Wso7+/GsB1AK678uYzRi1fsWx3se5ZA67/YEelfZ3k01yejeWEyspFABa0qdlHLWNhG9etMUMZREhgYXKGlaQ3oXR5osm/k3L6W62P/vOcV161cEvWj7PnPWO/qu3/lrc4CP0mmFrpr1t7nq7znr1UsH8Im6HeESF4hODKN2zPu2mH/9Kuv3lX88SIZYQh3BojwOj2DnS1t6OntwegKB4uKiPgBRb0SIntkoIAl2cgG/ZQpa/ds2jhSz/00yM/88ljrttujvJbDvriegDrAdxKIHxt/tndK3uWjaN29xSSfN/+vH9i8NXxZLEbGTveeaqE4Es+hFRF2BgT2JrcMg8odBUCFpVseXF7pfMRyku3dfruRe856pLlWyPZdvYPXvisqu27LDeyv4YEFngorHf/3OrlF2ueZyxPjHNghhlhywbqdWnJVm7ZvvdyOPO8ZPbUqq74ozGyp/eySWtkAJAwssTi1mWLcdMjD0LIwhR9tCMBwEYEbqBg9THypgRKFmwNTMCSNmr7ivZP+vrnT/j+avwXNgLjZ/PPb1u3Lqus8WtTodz2+TzJqo5LCfuuzlGuw7Rno9FZP+6wCwa2dezq3OOOM/86btlx9XL+qZz9tJAT2lILX88u+9rrbnnn1vnVpyTzl7ofm6TyqjyvD9vMlaYW3ptfHDLlhcfQdsoBbhaAqso3LX7fVSatHp+7GlTborYxAkhtXAwpwEo00UvzGn571+3ocwFpsFDWTRnO7bMQExVTHmMzt4IHp48ywVCCBKW/21D6ku2bfO1FJ181gCf4dsp3j5lcbl/zYdHa23OblXLEBqw2b6q2Xn7FF0/8x1+25vNuWvS+A5z2/J4sjwsSu/5IDRj1YpB1AkEC5RwpG7Dvev9Bu1108fY8J97Mui+M0nU+F4nRLW3Aki7alCGkIBWMLrdh0qjRsacWaPYFj8SOoMUAGYOg3PwuBECcIncemeTPyaX+3dCx8EfnzHvxUbOv3HzPyY65Ed4/79kvtuXFP8m5/9251kvqGAgB1jDIp3/Zd+Bp/9jqm0/8kiRJxw0KM+lGdikqMzAZIGivZPzX7X1mdnNvKFv8rertw9aU93TegbShYC8FFuOUJApACsL0sROxaOUa1Js/fzw2gUEGyT0c+UQT+/IsuBfajkV/PPOal1+VSPl3n37tNWueCNB779XH76WlFe/qt6veLOxHo85Rc1sNmBlUJ0/18hWnnrp1gdcdK2Z31KprXmVMQf6gAC5UGhQM0qSI6gmJKUFV5o/Zs+2O/zoA95706QXzF77n75Zkzw1yC4X5bM5YJICDYnJ7Nya0d+Dh3nVgsoVA0aMjaB2m7LNdDLuUoFyHpwHkvgSiSsUa98oM7uWW7M3v+/FhPyLt+NnnX/fLewDd4YB33tWv3Ktarp9Y16UnOVOfngFQJ0gQlRSUAhI2YE83rFuVbnUfSJ5VDxbKDyUxkEBg22A9hxYrKFEMKhgA6TXTaU79vw5AItJbF/3fzzPX8waiNFFwcWzctDYACiso6DQJ9pg4CUt618KJNFd5EcXGeBOREbp9cYomtBQPsxh4HcWEjCErh9R44BCr1dPf8+NDf1+h8o/G1Ha54dwTvrfu8QTdKZedkrSPW3iwF/e6deh/nUd19zpqkDxOpWKyCERQlCBUh3XkyZmvXPWB3221f+tCz1FJBRXnBEwctT0aFZ9C34cogzEMlfIyi+S3I+NcbIm5Xj97TL1v2a/Z0jOc1ziqS21xwHE0qzDBCGCE0AfgD3fegoXr+4HmVO6GJdzir31MS7CyAlICSRL9A8qLeSXRlxUKYKNIjAH5JLdauo0pvcFYvp78mJtH37nv4qH0C7fnNnv2bO572o0zgobn5+qOzrn3eYHzUaoe3ikYFkYVXFSQvbGQkKKSAibTa9ctK82ad+Y/a1vznbct+NToGh76dVKWQ52jpks1KJ/SSLI5VNISQq39BwdO/cIJW6vsv90ACAC3LD3r/UF7L4rC5Tni+HlTKDYBuY3HnoTYoX/3qmW4/u774cFgHkzKsuEcilRURnjla6g52RaNFQHYg4uGGyFqTntiZjBZsJoApYcsJXfbwP9JuHSbqXXcs0tl+qKzZn2h9lgTSwqlC658c/dA+/J9MvQd4gmHB8UzPMKuahxcqEOFwY0lsKHyX/hkwgGGgcSX1qW1yisufdvf/rW1x/CfR856bqDe33Di24MKWEqD14c8AIYqwRqFCW2BfPeJB07/+A9G4i7ZLX1j7uw1xPQea3i6D4UEG4VYo0UEX4DGGWoimDp2AnYZuw6PrFoFIQMowAZQ1aUM3MgwxwoJVAKIinbJ4gGj7VA+aWjmK/Jmj6sWQ7RFGx1/BQALVSrAQ1WMsbyXF95L2R6d+2rQtGdJP5Yvfse8Q+82xLd3YNQCQ2ZJWMdLJO3q6Sjv6fbDfuG4447TefPm0Z2402DgEUZ71a4FKiXqmwzO98x0YPq75NCDgsjMIDwtsB+l7KAhRLaz46g6QDGkj01VKYTjdHoq5q6kCDAiX94W8MWHoPbsJE3ao4vkMSio0lrwJDAsJJQeQr3zLyNlJrb4TquCbl50+kVkw/vy4GMnPmnTYrcG8AQAxmDh2h788Y47sS5oVAjkAGGqS6ZvLyedzwvGv1P8AEiSOPHSZIDaOJGTpCi6/TdOfXDyuxbfGpPbhSaW4ahSRlHTxkpZSLFeRNcZa3ussWsJ1EvEqgyjQdsk+LIX3wlIG6CjlXScwrGnEGvZTR1j3cB3DUjAVIdRD9ESlKIqKhVzWNLEoDxAf6S6fe3lp9641b25119/vS1Pu/p7pTZznMsYMNVCpavxwCbFUuxQTsrwtc6vHjzts6eN1F3YYgtIBL17eduVA77n9TaRKZmLjjEao1s3vp0imDimG9MnTEDvoiXwNoETILFUVqbDkl5/FnWSdVx6e045oAE2GJBYCFkIHLaT+sOQdmDTr9AGMmoKQIIUpxlJB7nWmIjGADqGhePKRYMQbsxVi4MbN+z6ezRJrVV1KlphkihWCXZQ8hBhsJg41LBOy6jW/sHL3/n3bWoMTyb9ewKzeVpsu6UWGWbe4JoQAc6FQNA/jKSjtFV0lb0nfvoOAs9TzbE5ur6qwpJgv913w/i2NgTxcQi1UzDh6JXl+hTbN+mMRNJLiKCEFBoSQH2cKyJmB1IgaNj1IqJXgZc4HcA5D+c8cueROxf/zh2c9/AhDI6wQCSbynCqDKIxzxoKNXr4Yvi3ARHDes6SevLBy9/59/nbesMrbSsnA27XKK8hBQAVUZrNNCelMxkQeKUJcvsOA0AiUmvpCvF2uWUUqvVDvVcB8RhTKePAPfdA2XAsVTiADE1IlY+//NRrq9122tkd+ahPlnwpgyFkxkEoL+Rv8SjBy8djf5R6QjGQW6gxZHtwGpMgSvlGsBUTmYrGgkEFsaF2hkoJQgGeawgUJ0ZBgYQY1tvPXf62/1z1WG64R8+eIG3fEIA0+Hex6jAbKPTeA/Z46sM7DAABYP+Jl9xhddT3DVNR+xqyWAtWwASPaRPHYsakSTA+EjVDELDR40/6wsFTL541r/ayX7xvdptU3kvAKlhTOOCuecODalMWd0fYRQpVKhlsJtpgaLaGQbFOkaibEyjugmE+GwggOPLwBASJql8pK7iefKVnTfqJbSUxDBoGv09askQt7sKG3sCgN6+S3kJ0qtuhAEhEKvXKV1zG91s7vEoraQKFosyKg6btht06OyHBIQSFcHiKtIUTAWDWvFnhq2/+2+VJqJxgXXprgjI4JC03eserVAzvf1DLsr01MZ8gqIv9IKEEiEUqBrbGl6cLJp69tfm+Td8TnjI476NFErhFgKjhbmjg+0f6Um0TZfmQGZ940FD5SyoUhq6mUVPulX2OieUSnv7UGWhvK8P7ABFCZuWtb73koN0bv/Gtk//1u04/7tjEVeYys5LhmKAHbUZ0fEfbdRMC6I3XddjfIw2gYMAASqRIXPmr1UWjz7x8zrXVx/xc6FwDTcepJC2gCw1konVyVPAaiHnJDglAAFA38bsQe32SDE5RVA4bRFKKOMJLmIDgsfvY0dEfZIV4BaXYs1qpndL6uZe/+foHx5nutxrYc5KQrrJsmjSX2EVW2IpCKPxRMS2FpiP9+GyNYGXTGtukMZfX4N5py3kpMYQM2HiU1DtT44tKCyadNW/On7fLSLB77nm4DTDjCoGhwWNUNEepARTnAsP027Rt2Q4LwEP2PKfHhuRTIbdrDScxxiu0XeNkHypm8yp8VFVH6j32nzwR++++K4zkCN5BWN5xwmVPe3rrZ1908u8Grjr55s+U/ajXln35z5YIMAKl0MyNkHLLTJIWVfodUsuvVeHKx6GxGrVeYgonnpNKfJCN2LXaZ96/59Wjztkelq+ZZewul4m0W5DFxLZGzRwlLZL0iAwYIkA4K4dyzw4LQAA4cNoX/kjScQlBlSSF0UoxRIZBFGA00vUblRKGoEKEg/faCzN2mYCgOYLFeDFy1ulffPmjBIiufNuf/zbOdbyuFDouSEJ5pTVJU3ySvYH1CdgzWIomqMaI2GB3WHkNR4ScFYE8IIANFuwsWBUpB1QGzB3c2/bG77/njkvm/PnPfnve7OA4AVAZsnRJAlAUpyTSzGgY2KEBCAAlqnxRvf1zmpaLpLQU0yylZbmJll4kwGhANxOeu/dTseeYLvhMUDXh2OXlBSds6vM/f+qfV3/nrfPndOajXt1W7/pFEspeDQqJsihMHjREbWjRTVqdHWm3zsC6NM4+JgfPrhhJwtC6/LS0Pn3t90//z29G4mYHO2CVKN1k8zmhCEiKVZk0W9e3urbDA3Dm1DlrLTrPD3ltRWJ9QeXxULIQIgghikQSAI4VAg4eYxOLF+23D6Z1j4EK0nrizz/2kj2HVDv4xik3/HP8uhnHV2T0CSXX9ldiVU0cxEQ/M4AgrBDkRU13xwBcSzY7aulIAItHEMBxArEEqF9g68mZ2fpxb/rWB28ZsciTMkcN6d1BFvSm6kEKSKDEdvFIA3C7FVtvXHjqe8B6kSinQg6iSawtUlGSoljkalpEKMgkWN0T8Idb78B9tdWoC/+c01En/fqkfw+rvHTGxS8ctXZM/6vzEN7unD4bCYwXh6AZ2ISiZ7eEHWGjlulJCsAggzIDph3quJqq+XHi6HM/ePfNt430sdx+/8d2y9Llf6LU7ZGHAKORZSOcx14ajWGINQnU88IEE557wG5zFu/QFrC5FPe++HIK7ZcxDzaPS1EfZSUYieI2goIGRQwJgskdJRxx4N7Ya9RYGM2P5uqqs3QzD8YX3/fn9d99043fnkQHvGq8nXRSeyj9yrowkFoDSBmQjkIAaFMBAQ0TLNBmfr61O7VUUooCq20HhXI9rdOv2rPysTOXvPqt/w3wAQBZ75RQAw1vjzTqwCRGUX7CWEAAuGvxJ8fWsOhqKuVH1LNIEDQCmMLSB2pMo9QCpAQDD7DBmizH3+64B/c+srbqNH3rz9575w+39Hsvmntc5baepc+sU/aGeqi+TNjvDgNWUTx6pVEMr4O8PS9LkRWgKPBIwqsTaftNGvi7nSvkr5fPubH637TGNz988ajA9/2ay+GZmdvIAjanvgQYNiAprU9l9MueNvVj/3nCABAAbl5w9n6B18+1Ce9bDzVASyCxAGeR6iRlKDkQu0iybEl+9jrgn/c/hJseenCJaPm4a955zz+29nROuew5U3u15wV1Iy/zEp5DxFPBkqgGMBQSAgADIY52WqVlIEHsU4lx9jBN2sWIBGIuxDSjJBsRFQwhghoHMgFw7K2UHzSh/BMGz8WEabfPmzXvcUlUztf5CRZ+7ae2LX9llgHQ8uADSb4xjLo4D/iERr32wF0v/MUTCoAAcOuC858fePV3QlKf5jyDYAvRHl8kYE0hyCODfiEIYhL0AbjlkQdx113LbqGetuOuOPOfD2zLMcyePZsX7XbDpBDqh+bU91wP/6y6hKcolSeJySBUL3h/xUDtogNMG70riiGapgr1L46sGKKISGYp8mcG7O0AgRaWbfoXyul3Sb3j71e//6/LsANs/3nobVeWOsKb6znFwdzkinP3xSOYgAgwBtCs4x2HTPv8N55wAASAm5e8/zVOB64gNmNC8GhOYKfC8kkFyhmUJJIWGvPljIUzFgtXr8J99y243q22J3zy1Md+8878zkvb1zqzey3XA7xZtw9sdpDL3fSgGK9EY9WI8fAgZhiRZuqoYSCaAliEqFQqCqMMDlxXlZUWZrlN7EMIuMmG0vz2cnrHt952wyrdwTru5i847cKkJGdnjqHw8X6gdTB3hEWaGPi8/bPP2O3zZz8hAQgA8xed9Q6F+zxz3uFDKNSyfAyDCx5aI0I2qpGWznG2R24T9NUGsHbpunnV/nHvfMfLr1i7PY/tsssuS+7h33dmmk/t196pVfROCJRP4BJPMMrdFLhdFBWFJBu4h4yasFvNYlZSbh9qR/fCNE8fquZh+dH/fkd91rxZATvwduPCd70FwBVemWAyxFowRTeppbyZWIuQV/7Yv9uoIw6nOf4JCUCAcNPi/ztNpHohcdoRtF6U5yxIFawUFUU5pmhMYSSFACIDoAznDLJs4McVDuc8Z68rHhj5W0RQFZo3bx7fOX48Tbnvvg2u0dKlS/Wjcz7qFU8whk5jCX7k1Ocq6e+JTVmoUH5Tio3oFAoAKqw1kCxdULHjXjBzlzkLR+p47MieruLpu37h0tuWvt+70P8Za9HtQyMVmiJ216E5E1m4IIASYMWDpYokSZCWw7Hiwt43PfzOT44ze/106tQzayN5zAXnLuBJuHkdtcTSqmVsMV0CWij50gxCQC62IVCYHLw7CMCIAZBH/pQV+0+56HLWtvepK62xJoVqgGiITBlqSLzFXOFg6S62UAatIniDNCntJ6b/m6v5katvXDr7BSPfW/zk3J417bglCtwZW3xjQBijYFc4ufH/ooI0talqeMVIHg//t078oKkXXwlJThVPC9LEApwjNBRCi9QGF43tVggIKQRlKJWgrHDOgUxbCak7JsfKn85f9L4v377ovAN2QmorHQw6xEExv3UoUKMLbhAS8bUgHp7qL5r/yIcmP+EBCAAHT7v4x6mOepNk6V1lW4mtmkXGrVEvbmoKUtQpMaJgiQldLwqXexi4MSatvqeqa35185KzvnLTwvOfoao7TeIWg7Dyd+9MTjTYExxV/7UlQASc1AET9hDIS56gQcimtzsenn1gblddItY9VzW2PUYtksbo16EK5a1HrjBcBnMCcdlqw/46lY4fpj3P/svMmbP6d8JsmOzEXR+fHDoW/t6msq93tuV6SxEWRIuoGpCmHXC1tt9Wte3Vh0/f/uJEj5vVuHf1x3fpq649T5C91ab11DkHUCnO4GBfKNEPfXhx4KCA4GCIYU0F3pkak/6bDc2zedevZ079+EOPtYnnybr9c+HJX01L5Xe6nIvcbNT5idWpRrosgCgBpFLV0HX0M6d97A9PGgACwH33XVfqK13/JvDAeSbV3XLnIPCxaK88DAAJghQgD6KiuqI21vqTDMELWNoWGWP/AqS/RV766327H7BwFs0KO6FXAPCR97ySSH5KJiSCKogDIAmgaRGYSLO1IbEWkvOPDt7twDdu7y65HcJvunXRx5/lsOKjyrWXEhOCD4UfPLSLKmjpY6UQBYfAzanezAprGd6JALyQqDTfoHITmdK/y7bjHrd8t1UzZ87K/1cBuGDBpaNX4K7fJyX39NwpQPUCeFwonxWpGRIQK1jTutXO4w7c9bPXPukACAB3LLxoTIalp4lmpycJT3CSQ3SYBDz5liiuSCY2OvEaOncIEaqcgDmBqkHwoWaIlkJwLyi5m6l8p0rlDvVtK8eMHtczbdSb+4jof8JS3rTg/85BUv+U8ylA+WAkrBtdV1Kktg0uD39i1/maQ/a8sOdJB8DG4dy59CMvyHz/RwJVX8Q2kA+NBOlGrhwFNIbDNIKSZka7kJkFFUNjKLYKROnZFMxAYmPt2eWsENPPzKuJdTUorCCllUxmFVFlDQKtDGpXiZe1NilnEOMSshlMnnckqXOefR7KoZqlvr3LbNCpP0a6NjjoVVjZ+h8AwNixg+9ZMcRVGS81XQZgQujXEMYoADg3UYH7keeTdb/99tAbb7wRBx88Q/EnAIcdppg3DzjuOMUFxYdc0FCiY21cy1vuOXN63tb7G07MXj4UsiDN9kxqWYEUBAsmqKHKuQftcvGFT1IAxm3h+tlj1gysPTlA32WMzPCSR/m0YkggFerwRWtZAbhC44TyKJrZMumTQC0gjjPPmv8nBTNFChJF95NhIjEiFNMrVT0Ujpi9MTaHUB2qObHmquqY2auyU0Ugap3qpPELCtH2xrwkIm22ZdDGT1ZjYKo2jZEWtEIBVEVRUGZJCoZEVJshCEkjjS+IumWkKPKs4NiTQ1CBsCqZHJqrGP98MHaRgjAMkk0AMC7H1pQRvK403Paag3f93D+etABsbLcs/uQMldXvDrT+jaZE45wjiEarx8WQPxS9yNp6wUghFDlTpDTYAtDs/uctln6j1nFbxRVrTAfYgK1FAG16ONz2vU20nW5kMT7Me9ky5QkSQBOkiYV481fvRs965vQ5y5/UAAQAVaXblp3zfC/ZqULVI42VUSIe4m1zCdaGtaMA5TxKopEpwMctPqI2xdd25ma2cmMPSNTdThKFOPrOZLP/u3bZ5dTqkxqAzSDljrmpTrz5uS6rvjWof6VNaLSqh5esIJSW4jpFLqZn1DTHSAwWfLTJfNadENxaBMYHHB4GBkwVVWn77MG7PuW8x5KaecKVr+64Y24qXfc/O5hVrw9afZmo7mkThogiiEIbM0woYFAYveFpPVoVdee2pUtREpdh0w+SFIwyiMgz2j55/7pDPzFrG1NaT9j6qSrojpUf28O5/AjVvtd4rT8jLfEohYeEgBAGfbRmCNCasNlZOt4GAEYF14aeIBuFobLXUP7UitqunzhyxhnZ/wwAN0hv6Dc6Fy9dsj+0dhi4/3AJ+QHKyThmhSIgSBwqXcw7L2RCdgJw6wBoAXbx8ZUKFB7EIepmE3sb2r+W0bgLnrnrh9b8zwGwdbt71Tc64ZbOqIeeFwSS5wHhAFG/i01QVoo9uioBEIHuXIW3AimNPCsDmoIIENSLKfYWCQEU2n9pwsQPPG36OXf/zwKwdbtPryv1PXznpKRSnelD7emK2jNF6nuBMUGBUcYqGrNXIjAp7s2BBdpcbogMREOc0EnDt0gMt7qTMIZnwcmwINDhuBWb6+jXzeh6c7wGMcU0mDdtDrDRBoFVmnrSipieMeyRWAPJy/cA3Z/UXY/+wSF0iPufBuDG2/wll7V1hlWj+zTbg23+VNXwNOLw1ODzicTaDUU3lDqFNDFGY4EeKC56YxI6oFrkEbURUaM1cbyZC765DGRr47xuYKVjKysNvkU3YaQ2TGFtFbil8JUjSzO2qj/6Q1tf2zioUyTGQp3NSNKr02TcRTOnfPiunQAc6uSJsHjxz9rW+MWlVAdGZSabCMFEMv1jcl8bZ4xMVA0ToRgP1nYNWQomq1IuAUiJ2UJhiWBU1YCIVGNbDxc0MI1heICoEiGAvBCJqAwOato42xEnFSlRLPtUIGQBJSXDCktQYiIlVTAVdpFAxEyQ4jUApKJEFBV6FEpEHqA4abkBzsFkOhUDfWJif3AqFzefKt1ojAO0RUReASYCkQezgNnA1/kBQ5XvlWz395865YJ7N0WN2+mJb85e6R/tokWrkiSp84K+dWZyqWpWo14x6kuwNtGaSdTk1gpZT2BrWTeK1oXFhExzYWOCkRCM9cGL2SzhQQxZE0ynBFgiIQlsKGGSjA2nYECICRyCZSZlSsAEMAlYABYBU5TmYSr4bRICE1F8m0SVHgBg9ipSJaJglISZHZTAUb7LkkCJRAmGiKAkIkyRQgwlYmVRAjGpGoVngQepYSChSjL6/nV+9C+fM6LNZDu3nduQKTOlnS0TO7ed285t57Zz27nt3HZuO7fG9v/69ZDLf3B8bAAAAABJRU5ErkJggg==", url: "https://chatify-public.pages.dev" },
+    { name: "Chatify Stream", icon: "▶", url: "https://chatify-stream.pages.dev" },
+  ],
+};
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get token() { return localStorage.getItem("h10_token") || ""; },
+  set token(v) { v ? localStorage.setItem("h10_token", v) : localStorage.removeItem("h10_token"); },
+  get user() { try { return JSON.parse(localStorage.getItem("h10_user") || "null"); } catch { return null; } },
+  set user(v) { v ? localStorage.setItem("h10_user", JSON.stringify(v)) : localStorage.removeItem("h10_user"); },
+};
+
+let preview = false;
+let me = null;                 // {username, displayName, email}
+let tab = "chat";              // chat | contacts | discover | me
+let topTab = "school";         // school | personal | feed | goals
+let contactTab = "contacts";   // contacts | users | blocked
+let allUsers = null;           // null = not loaded yet
+let inbox = [];                // normalized messages, oldest first
+let openKey = null;            // chat key: "dm:<username>" | "group:<id>"
+let accountData = blankData();
+let timers = [];
+let syncTimer = null;
+
+function blankData() {
+  return { contacts: [], groups: [], goals: [], feed: [], customApps: [], readAt: {}, blocked: [], settings: { animations: true } };
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function initials(name) {
+  return String(name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+}
+function when(ts) {
+  if (!ts) return "";
+  const d = new Date(ts), now = new Date();
+  if (d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if ((now - d) / 86400000 < 7) return d.toLocaleDateString([], { weekday: "short" });
+  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+let toastTimer = null;
+function toast(text) {
+  $("toastRoot").innerHTML = '<div class="toast">' + esc(text) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toastRoot").innerHTML = ""; }, 3400);
+}
+
+/* ---------- API adapter ---------- */
+async function rawApi(path, method, body) {
+  const res = await fetch(API_BASE + path, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(store.token ? { Authorization: "Bearer " + store.token } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* non-JSON */ }
+  return { status: res.status, ok: res.ok, data };
+}
+async function api(path, method = "GET", body) {
+  const r = await rawApi(path, method, body);
+  if (!r.ok) {
+    if (r.status === 401 && store.token && path !== "/login") signOut(false);
+    throw new Error(r.data.error || r.data.message || ("Server error (" + r.status + ")"));
+  }
+  return r.data;
+}
+function pickToken(d) {
+  return d.token || d.sessionToken || d.session_token || d.accessToken || d.access_token ||
+    (d.session && (d.session.token || d.session.id)) || "";
+}
+function pickUser(d, fallbackUsername) {
+  const u = d.user || d.account || d.profile || d;
+  return {
+    username: String(u.username || u.id || fallbackUsername || "").toLowerCase(),
+    displayName: u.displayName || u.display_name || u.name || fallbackUsername || "",
+    email: u.email || "",
+  };
+}
+function normalizeMessage(m) {
+  const from = String(m.from || m.sender || m.senderUsername || m.sender_username ||
+    m.username || m.author || "").toLowerCase();
+  const to = String(m.to || m.recipient || m.toUsername || m.to_username || m.receiver || "").toLowerCase();
+  const groupId = m.groupId || m.group_id || m.group || "";
+  const groupTitle = m.groupTitle || m.group_title || "";
+  const text = m.text ?? m.message ?? m.body ?? m.content ?? "";
+  let ts = m.createdAt ?? m.created_at ?? m.timestamp ?? m.time ?? m.sentAt ?? m.sent_at ?? 0;
+  if (typeof ts === "string") ts = Date.parse(ts) || 0;
+  if (ts && ts < 1e12) ts *= 1000; // seconds -> ms
+  const mine = m.mine === true || (me && from === me.username);
+  return {
+    id: String(m.id || (from + "|" + ts + "|" + text)),
+    from, to, groupId: String(groupId || ""), groupTitle,
+    text: String(text), createdAt: ts || Date.now(), mine,
+    displayName: m.displayName || m.display_name || m.senderName || from,
+  };
+}
+function chatKeyOf(m) {
+  if (m.groupId) return "group:" + m.groupId;
+  const other = m.mine ? m.to : m.from;
+  return "dm:" + other;
+}
+function deriveChats() {
+  const map = new Map();
+  for (const m of inbox) {
+    if (!m.mine && isBlocked(m.from)) continue; // blocked senders disappear
+    const key = chatKeyOf(m);
+    if (key === "dm:" || key === "dm:" + (me && me.username)) continue;
+    const prev = map.get(key);
+    const isGroup = key.startsWith("group:");
+    const knownGroup = accountData.groups.find((g) => "group:" + g.id === key);
+    const title = isGroup
+      ? (knownGroup ? knownGroup.title : (m.groupTitle || "Group"))
+      : contactName(key.slice(3));
+    map.set(key, {
+      key, isGroup, title,
+      subtitle: isGroup ? "Group" : "@" + key.slice(3),
+      lastText: m.text, lastAt: Math.max(m.createdAt, prev ? prev.lastAt : 0),
+      unread: (prev ? prev.unread : 0) +
+        (!m.mine && m.createdAt > (accountData.readAt[key] || 0) ? 1 : 0),
+    });
+  }
+  // contacts with no messages yet still show, below active chats
+  for (const c of accountData.contacts) {
+    if (isBlocked(c.username)) continue;
+    const key = "dm:" + c.username;
+    if (!map.has(key)) map.set(key, {
+      key, isGroup: false, title: c.displayName || c.username,
+      subtitle: "@" + c.username, lastText: "", lastAt: 0, unread: 0 });
+  }
+  for (const g of accountData.groups) {
+    const key = "group:" + g.id;
+    if (!map.has(key)) map.set(key, {
+      key, isGroup: true, title: g.title, subtitle: g.members.length + 1 + " people",
+      lastText: "", lastAt: 0, unread: 0 });
+  }
+  return [...map.values()].sort((a, b) => b.lastAt - a.lastAt);
+}
+function isBlocked(username) {
+  return accountData.blocked.some((b) => b.username === username);
+}
+function blockUser(username, displayName) {
+  if (!username || (me && username === me.username) || isBlocked(username)) return;
+  accountData.blocked.push({ username, displayName: displayName || contactName(username), at: Date.now() });
+  syncAccountData();
+  if (!preview) rawApi("/block", "POST", { username, to: username }).catch(() => {});
+  toast("Blocked @" + username);
+  renderSide();
+  if (openKey === "dm:" + username) openConversation(openKey);
+}
+function unblockUser(username) {
+  accountData.blocked = accountData.blocked.filter((b) => b.username !== username);
+  syncAccountData();
+  if (!preview) rawApi("/unblock", "POST", { username, to: username }).catch(() => {});
+  toast("Unblocked @" + username);
+  renderSide();
+  if (openKey === "dm:" + username) openConversation(openKey);
+}
+function contactName(username) {
+  const c = accountData.contacts.find((x) => x.username === username);
+  return c ? (c.displayName || c.username) : username;
+}
+function totalUnread() {
+  return deriveChats().reduce((n, c) => n + c.unread, 0);
+}
+
+let inboxBusy = false;
+async function loadInbox() {
+  if (preview || inboxBusy) return;
+  inboxBusy = true;
+  try {
+    await flushOutbox();
+    const d = await api("/inbox");
+    const list = d.messages || d.inbox || d.conversations || d.items || (Array.isArray(d) ? d : []);
+    const flat = [];
+    for (const item of list) {
+      if (item && Array.isArray(item.messages)) item.messages.forEach((m) => flat.push(normalizeMessage(m)));
+      else if (item) flat.push(normalizeMessage(item));
+    }
+    flat.sort((a, b) => a.createdAt - b.createdAt);
+    // keep optimistic local messages the server has not echoed yet
+    const serverIds = new Set(flat.map((m) => m.id));
+    const pending = inbox.filter((m) => String(m.id).startsWith("local-") &&
+      !flat.some((x) => x.mine && x.text === m.text && chatKeyOf(x) === chatKeyOf(m)));
+    const merged = flat.concat(pending).sort((a, b) => a.createdAt - b.createdAt);
+    const changed = merged.length !== inbox.length ||
+      merged.some((m, i) => !inbox[i] || inbox[i].id !== m.id);
+    inbox = merged;
+    if (changed) {
+      if (tab === "chat") renderSide();
+      if (openKey) renderMessages(false);
+      renderTabs();
+    }
+  } catch { /* next poll retries */ }
+  finally { inboxBusy = false; }
+}
+function outbox() {
+  try { return JSON.parse(localStorage.getItem("h10_outbox") || "[]"); } catch { return []; }
+}
+function saveOutbox(list) { localStorage.setItem("h10_outbox", JSON.stringify(list)); }
+async function flushOutbox() {
+  const list = outbox();
+  if (!list.length || preview) return;
+  const left = [];
+  for (const item of list) {
+    try { await sendMessage(item.key, item.text); }
+    catch { left.push(item); }
+  }
+  saveOutbox(left);
+}
+window.addEventListener("online", () => { loadInbox(); });
+async function loadAccountData() {
+  if (preview) return;
+  try {
+    const d = await api("/data");
+    const blob = d.data || d.userdata || d.userData || d.blob || d;
+    if (blob && typeof blob === "object" && !Array.isArray(blob)) {
+      accountData = { ...blankData(), ...blob };
+    }
+  } catch { accountData = blankData(); }
+}
+function syncAccountData() {
+  if (preview) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    const r = await rawApi("/data", "POST", { data: accountData });
+    if (!r.ok && r.status === 400) await rawApi("/data", "POST", accountData);
+  }, 400);
+}
+async function sendMessage(key, text) {
+  if (key.startsWith("group:")) {
+    const groupId = key.slice(6);
+    const group = accountData.groups.find((g) => g.id === groupId);
+    const title = group ? group.title : "";
+    const members = group ? group.members : [];
+    // Primary: native group send. Fallback: one send per member with group tags,
+    // so grouping still works on a simple 1-to-1 backend.
+    const r = await rawApi("/send", "POST",
+      { groupId, groupTitle: title, members, text, message: text });
+    if (r.ok) return;
+    if (!members.length) throw new Error(r.data.error || "Could not send to this group.");
+    for (const member of members) {
+      await api("/send", "POST",
+        { to: member, recipient: member, groupId, groupTitle: title, text, message: text });
+    }
+    return;
+  }
+  const to = key.slice(3);
+  const r = await rawApi("/send", "POST", { to, recipient: to, text, message: text });
+  if (!r.ok) throw new Error(r.data.error || r.data.message ||
+    ("Could not send. Is @" + to + " a real H10 ID?"));
+}
+
+/* ---------- auth ---------- */
+let authMode = "login";
+$("switchBtn").addEventListener("click", () => {
+  authMode = authMode === "login" ? "signup" : "login";
+  $("loginForm").classList.toggle("hidden", authMode !== "login");
+  $("signupForm").classList.toggle("hidden", authMode !== "signup");
+  $("switchLine").firstChild.textContent =
+    authMode === "login" ? "New here? " : "Already have an account? ";
+  $("switchBtn").textContent = authMode === "login" ? "Sign up" : "Log in";
+  $("authError").textContent = "";
+});
+$("googleBtn").addEventListener("click", () =>
+  toast("Google sign-in is coming later. Use your H10 ID for now."));
+$("previewBtn").addEventListener("click", startPreview);
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = $("loginId").value.trim().toLowerCase();
+  try {
+    const d = await api("/login", "POST", { username, password: $("loginPass").value });
+    const token = pickToken(d);
+    if (!token) throw new Error("Logged in, but the server sent no session token.");
+    store.token = token; me = pickUser(d, username); store.user = me;
+    await enterApp();
+  } catch (ex) { $("authError").textContent = ex.message; }
+});
+$("signupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = $("suUsername").value.trim().toLowerCase();
+  const displayName = $("suName").value.trim();
+  try {
+    const d = await api("/signup", "POST", {
+      username, displayName, display_name: displayName, name: displayName,
+      email: $("suEmail").value.trim(), password: $("suPass").value });
+    const token = pickToken(d);
+    if (token) {
+      store.token = token; me = pickUser(d, username); store.user = me;
+      await enterApp();
+    } else {
+      toast("Account created. Log in to continue.");
+      $("switchBtn").click();
+      $("loginId").value = username;
+    }
+  } catch (ex) { $("authError").textContent = ex.message; }
+});
+function signOut() {
+  timers.forEach(clearInterval); timers = [];
+  preview = false; me = null; inbox = []; openKey = null; accountData = blankData();
+  store.token = ""; store.user = null;
+  $("previewBanner").classList.add("hidden");
+  document.body.classList.remove("chat-open");
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+}
+
+/* ---------- preview (local only, clearly labeled) ---------- */
+function startPreview() {
+  preview = true;
+  me = { username: "you", displayName: "You", email: "" };
+  accountData = {
+    ...blankData(),
+    contacts: [
+      { username: "william", displayName: "William" },
+      { username: "alex", displayName: "Alex" },
+    ],
+    groups: [], goals: [], feed: [], blocked: [],
+  };
+  allUsers = [
+    { username: "william", displayName: "William" },
+    { username: "alex", displayName: "Alex" },
+  ];
+  inbox = [
+    { id: "1", from: "william", to: "you", groupId: "", groupTitle: "", text: "Welcome to H10.", createdAt: Date.now() - 600000, mine: false, displayName: "William" },
+  ];
+  $("previewBanner").classList.remove("hidden");
+  enterApp();
+}
+
+/* ---------- app frame ---------- */
+const TABS = [
+  { id: "chat", label: "Chat", icon: "◉" },
+  { id: "contacts", label: "Contacts", icon: "◎" },
+  { id: "discover", label: "Discover", icon: "⊙" },
+  { id: "me", label: "Me", icon: "○" },
+];
+const TOP_TABS = [
+  { id: "school", label: "School" },
+  { id: "personal", label: "Personal" },
+  { id: "feed", label: "Feed" },
+  { id: "goals", label: "Goals" },
+];
+async function enterApp() {
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  tab = "chat";
+  if (!preview) {
+    await loadAccountData();
+    document.body.classList.toggle("no-anim",
+      !!(accountData.settings && accountData.settings.animations === false));
+    await loadInbox();
+    timers.push(setInterval(loadInbox, 3000));
+  }
+  renderSide();
+}
+function slidePill(bar, pill, activeBtn) {
+  if (!bar || !pill || !activeBtn) return;
+  const place = () => {
+    const barRect = bar.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    if (!barRect.width || !btnRect.width) return; // hidden: retry next frame
+    const x = btnRect.left - barRect.left;
+    if (!pill.dataset.placed) {
+      pill.style.transition = "none";
+      pill.style.width = btnRect.width + "px";
+      pill.style.transform = "translateX(" + x + "px)";
+      pill.dataset.placed = "1";
+      requestAnimationFrame(() => { pill.style.transition = ""; });
+    } else {
+      pill.style.width = btnRect.width + "px";
+      pill.style.transform = "translateX(" + x + "px)";
+    }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(place));
+}
+window.addEventListener("resize", () => {
+  document.querySelectorAll(".seg-pill,.tab-pill").forEach((pill) => {
+    const bar = pill.parentElement;
+    const active = bar && bar.querySelector("button.on");
+    if (active) { delete pill.dataset.placed; slidePill(bar, pill, active); }
+  });
+});
+function makeSlidable(bar, buttons, onPick) {
+  if (!bar || bar.dataset.slidable) return;
+  bar.dataset.slidable = "1";
+  let dragging = false;
+  const pickAt = (x) => {
+    let best = null, bestDist = 1e9;
+    bar.querySelectorAll("button").forEach((b) => {
+      const r = b.getBoundingClientRect();
+      const d = Math.abs(x - (r.left + r.width / 2));
+      if (d < bestDist) { bestDist = d; best = b; }
+    });
+    if (best) onPick(best);
+  };
+  bar.addEventListener("pointerdown", (e) => { dragging = true; });
+  bar.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerType === "mouse" && e.buttons === 0) return;
+    pickAt(e.clientX);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) =>
+    bar.addEventListener(ev, () => { dragging = false; }));
+}
+function renderTabs() {
+  document.body.dataset.tab = tab;
+  const unread = preview ? 0 : totalUnread();
+  const bar = $("bottomTabs");
+  if (!bar.dataset.built) {
+    bar.dataset.built = "1";
+    bar.innerHTML = '<span class="tab-pill" id="tabPill"></span>' + TABS.map((t) => `
+      <button data-tab="${t.id}"><span class="ic">${t.icon}</span>${t.label}
+      <span class="dot hidden" data-dot="${t.id}"></span></button>`).join("");
+    bar.querySelectorAll("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => { if (tab !== b.dataset.tab) { tab = b.dataset.tab; renderSide(); } }));
+    makeSlidable(bar, null, (b) => {
+      if (tab !== b.dataset.tab) { tab = b.dataset.tab; renderSide(); }
+    });
+  }
+  bar.querySelectorAll("[data-tab]").forEach((b) =>
+    b.classList.toggle("on", b.dataset.tab === tab));
+  const dot = bar.querySelector('[data-dot="chat"]');
+  if (dot) {
+    dot.textContent = unread > 99 ? "99+" : unread;
+    dot.classList.toggle("hidden", !unread);
+  }
+  slidePill(bar, $("tabPill"), bar.querySelector("button.on"));
+  $("sideTitle").textContent = TABS.find((t) => t.id === tab).label;
+  $("plusBtn").style.visibility = (tab === "chat" || tab === "contacts") ? "visible" : "hidden";
+  const showTop = tab === "discover";
+  $("topTabs").classList.toggle("hidden", !showTop);
+  if (showTop) {
+    $("topTabs").innerHTML = '<span class="seg-pill" id="topPill"></span>' + TOP_TABS.map((t) =>
+      `<button data-top="${t.id}" class="${topTab === t.id ? "on" : ""}">${t.label}</button>`).join("");
+    $("topTabs").querySelectorAll("[data-top]").forEach((b) =>
+      b.addEventListener("click", () => { if (topTab !== b.dataset.top) { topTab = b.dataset.top; renderSide(); } }));
+    requestAnimationFrame(() => slidePill($("topTabs"), $("topPill"),
+      $("topTabs").querySelector("button.on")));
+    makeSlidable($("topTabs"), null, (b) => {
+      if (topTab !== b.dataset.top) { topTab = b.dataset.top; renderSide(); }
+    });
+  }
+}
+function renderSide() {
+  renderTabs();
+  const scroller = $("sideScroll");
+  scroller.classList.remove("view-in");
+  void scroller.offsetWidth;
+  scroller.classList.add("view-in");
+  if (tab === "chat") renderChatList();
+  else if (tab === "contacts") renderContacts();
+  else if (tab === "discover") renderDiscover();
+  else renderMe();
+}
+
+/* ---------- chat ---------- */
+function renderChatList() {
+  const chats = deriveChats();
+  const el = $("sideScroll");
+  el.innerHTML = `
+    <div class="search"><input id="chatSearch" placeholder="Search"></div>
+    <div id="chatRows">${chatRowsHtml(chats)}</div>`;
+  bindChatRows(el);
+  $("chatSearch").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    $("chatRows").innerHTML = chatRowsHtml(
+      chats.filter((c) => c.title.toLowerCase().includes(q) || c.subtitle.includes(q)));
+    bindChatRows(el);
+  });
+}
+function chatRowsHtml(chats) {
+  if (!chats.length)
+    return `<div class="empty">No chats yet.<br>Add someone by H10 ID in Contacts, or tap +.</div>`;
+  return chats.map((c) => `
+    <button class="row" data-key="${esc(c.key)}">
+      <span class="avatar">${esc(initials(c.title))}</span>
+      <span class="grow"><span class="name">${esc(c.title)}</span>
+      <span class="preview">${esc(c.lastText || c.subtitle)}</span></span>
+      <span style="text-align:right"><span class="when">${when(c.lastAt)}</span>
+      ${c.unread ? `<br><span class="badge">${c.unread > 99 ? "99+" : c.unread}</span>` : ""}</span>
+    </button>`).join("");
+}
+function bindChatRows(el) {
+  el.querySelectorAll("[data-key]").forEach((b) =>
+    b.addEventListener("click", () => openConversation(b.dataset.key)));
+}
+function openConversation(key) {
+  openKey = key;
+  const chat = deriveChats().find((c) => c.key === key);
+  const dmUser = key.startsWith("dm:") ? key.slice(3) : "";
+  $("chatTitle").textContent = chat ? chat.title : (dmUser ? contactName(dmUser) : key);
+  $("chatSub").textContent = chat ? chat.subtitle : (dmUser ? "@" + dmUser : "");
+  let blockBtn = $("chatBlockBtn");
+  if (!blockBtn) {
+    blockBtn = document.createElement("button");
+    blockBtn.id = "chatBlockBtn";
+    blockBtn.className = "mini-btn";
+    $("chatTitle").parentElement.parentElement.appendChild(blockBtn);
+  }
+  if (dmUser) {
+    const blocked = isBlocked(dmUser);
+    blockBtn.textContent = blocked ? "Unblock" : "Block";
+    blockBtn.className = "mini-btn" + (blocked ? " primary" : " danger");
+    blockBtn.style.display = "";
+    blockBtn.onclick = () => blocked ? unblockUser(dmUser) : blockUser(dmUser);
+  } else {
+    blockBtn.style.display = "none";
+  }
+  $("composer").classList.toggle("hidden", !!(dmUser && isBlocked(dmUser)));
+  document.body.classList.add("chat-open");
+  accountData.readAt[key] = Date.now();
+  syncAccountData();
+  renderMessages(true);
+  if (tab === "chat") renderSide();
+  $("composerInput").focus();
+}
+function renderMessages(scroll) {
+  if (!openKey) return;
+  const box = $("messages");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 180;
+  const msgs = inbox.filter((m) => chatKeyOf(m) === openKey && (m.mine || !isBlocked(m.from)));
+  const isGroup = openKey.startsWith("group:");
+  const deleted = (accountData.settings && accountData.settings.deleted) || [];
+  const reacts = (accountData.settings && accountData.settings.reactions) || {};
+  const visible = msgs.filter((m) => !deleted.includes(m.id || (m.from + m.createdAt)));
+  box.innerHTML = visible.length ? visible.map((m) => {
+      const mid = m.id || (m.from + m.createdAt);
+      const isImg = typeof m.text === "string" && m.text.startsWith("[[img]]data:image");
+      const body = isImg ? `<img class="chat-img" src="${m.text.slice(7)}" alt="Image">` : esc(m.text);
+      const r = reacts[mid] ? `<span class="reacts">${Object.entries(reacts[mid]).map(([e,n]) => `<span>${e} ${n}</span>`).join("")}</span>` : "";
+      const status = m.mine ? `<span class="status">${String(mid).startsWith("local-") ? "Sending…" : "Sent"}</span>` : "";
+      return `<div class="msg ${m.mine ? "me" : ""}" data-mid="${esc(String(mid))}" data-mine="${m.mine ? 1 : 0}">
+      ${isGroup && !m.mine ? `<span class="who">${esc(contactName(m.from))}</span>` : ""}
+      ${body}${r}<span class="time">${when(m.createdAt)}</span>${status}</div>`;
+    }).join("")
+    : `<div class="empty">${openKey.startsWith("dm:") && isBlocked(openKey.slice(3))
+        ? "You blocked this user." : "Say hello."}</div>`;
+  box.querySelectorAll(".msg").forEach((el) => el.addEventListener("click", () => {
+    box.querySelectorAll(".msg-actions").forEach((a) => a.remove());
+    const bar = document.createElement("div"); bar.className = "msg-actions";
+    bar.innerHTML = ["❤️","👍","😂","😮"].map((e) => `<button data-react="${e}">${e}</button>`).join("") +
+      (el.dataset.mine === "1" ? `<button data-del="1" aria-label="Delete">🗑</button>` : "");
+    el.after(bar);
+    bar.querySelectorAll("[data-react]").forEach((b) => b.addEventListener("click", () => {
+      accountData.settings = accountData.settings || {};
+      accountData.settings.reactions = accountData.settings.reactions || {};
+      const r = accountData.settings.reactions[el.dataset.mid] = accountData.settings.reactions[el.dataset.mid] || {};
+      r[b.dataset.react] = (r[b.dataset.react] || 0) + 1;
+      syncAccountData(); renderMessages(false);
+    }));
+    const del = bar.querySelector("[data-del]");
+    if (del) del.addEventListener("click", async () => {
+      accountData.settings = accountData.settings || {};
+      accountData.settings.deleted = [...(accountData.settings.deleted || []), el.dataset.mid];
+      syncAccountData(); renderMessages(false); toast("Message deleted");
+      try { await api("/delete", { method: "POST", body: { id: el.dataset.mid } }); } catch {}
+    });
+  }));
+  if (scroll || nearBottom) box.scrollTop = box.scrollHeight;
+}
+$("composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("composerInput");
+  const text = input.value.trim();
+  if (!text || !openKey) return;
+  input.value = ""; input.style.height = "auto";
+  const optimistic = normalizeMessage({
+    id: "local-" + Date.now(), from: me.username,
+    to: openKey.startsWith("dm:") ? openKey.slice(3) : "",
+    groupId: openKey.startsWith("group:") ? openKey.slice(6) : "",
+    text, createdAt: Date.now(), mine: true });
+  inbox.push(optimistic);
+  renderMessages(true);
+  const bar = document.createElement("div"); bar.className = "sendbar"; bar.innerHTML = "<i></i>";
+  $("composer").appendChild(bar);
+  requestAnimationFrame(() => { bar.firstChild.style.width = "85%"; });
+  if (preview) { renderSide(); return; }
+  $("sendBtn").disabled = true;
+  try {
+    await sendMessage(openKey, text);
+    accountData.readAt[openKey] = Date.now(); syncAccountData();
+    await loadInbox();
+    renderSide();
+  } catch (ex) {
+    // keep the message visible and queue it; it sends when the server is back
+    const list = outbox();
+    list.push({ key: openKey, text, at: Date.now() });
+    saveOutbox(list);
+    renderMessages(false);
+    toast("Not sent yet — will retry automatically. " + ex.message);
+  } finally { $("sendBtn").disabled = false; input.focus();
+    document.querySelectorAll(".sendbar").forEach((b) => { b.firstChild.style.width = "100%"; setTimeout(() => b.remove(), 350); }); }
+});
+$("composerInput").addEventListener("input", (e) => {
+  e.target.style.height = "auto";
+  e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+});
+$("composerInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); }
+});
+$("backBtn").addEventListener("click", () => document.body.classList.remove("chat-open"));
+
+/* ---------- contacts + new chat/group ---------- */
+function contactSubtabsHtml() {
+  const items = [
+    { id: "contacts", label: "Contacts" },
+    { id: "users", label: "Show users" },
+    { id: "blocked", label: "Blocked" + (accountData.blocked.length ? " (" + accountData.blocked.length + ")" : "") },
+  ];
+  return `<div class="toptabs subtabs" id="contactTabs">
+    <span class="seg-pill" id="contactPill"></span>
+    ${items.map((t) => `<button data-ctab="${t.id}" class="${contactTab === t.id ? "on" : ""}">${t.label}</button>`).join("")}
+  </div>`;
+}
+function bindContactSubtabs() {
+  const bar = $("contactTabs");
+  if (!bar) return;
+  bar.querySelectorAll("[data-ctab]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (contactTab !== b.dataset.ctab) { contactTab = b.dataset.ctab; renderSide(); }
+    }));
+  requestAnimationFrame(() => slidePill(bar, $("contactPill"), bar.querySelector("button.on")));
+  makeSlidable(bar, null, (b) => {
+    if (contactTab !== b.dataset.ctab) { contactTab = b.dataset.ctab; renderSide(); }
+  });
+}
+function userRowHtml(u, actions) {
+  return `<div class="row" data-userrow="${esc(u.username)}" style="cursor:pointer">
+    <span class="avatar">${esc(initials(u.displayName || u.username))}</span>
+    <span class="grow"><span class="name">${esc(u.displayName || u.username)}</span>
+    <span class="preview">H10 ID: ${esc(u.username)}</span></span>
+    ${actions}
+  </div>`;
+}
+async function loadAllUsers() {
+  if (preview) return allUsers || [];
+  try {
+    const d = await api("/users");
+    const list = d.users || d.items || (Array.isArray(d) ? d : []);
+    allUsers = list.map((u) => ({
+      username: String(u.username || u.id || "").toLowerCase(),
+      displayName: u.displayName || u.display_name || u.name || u.username || "",
+    })).filter((u) => u.username && (!me || u.username !== me.username));
+  } catch {
+    // No users endpoint yet: show everyone H10 already knows about.
+    const known = new Map();
+    for (const c of accountData.contacts) known.set(c.username, c);
+    for (const m of inbox) {
+      if (m.from && me && m.from !== me.username && !known.has(m.from))
+        known.set(m.from, { username: m.from, displayName: m.displayName || m.from });
+      if (m.to && me && m.to !== me.username && !known.has(m.to))
+        known.set(m.to, { username: m.to, displayName: m.to });
+    }
+    allUsers = [...known.values()];
+    allUsers.partial = true;
+  }
+  return allUsers;
+}
+function renderContacts() {
+  const el = $("sideScroll");
+  if (contactTab === "users") return renderUsers(el);
+  if (contactTab === "blocked") return renderBlocked(el);
+  el.innerHTML = contactSubtabsHtml() + `
+    <form class="inline-form" id="addContactForm">
+      <input id="addContactInput" placeholder="Add by H10 ID" autocapitalize="none">
+      <button type="submit">Add</button>
+    </form>
+    <div class="group-head">Contacts</div>
+    ${accountData.contacts.length ? accountData.contacts.map((c) => userRowHtml(c, `
+      <button class="mini-btn primary" data-contact="${esc(c.username)}">Chat</button>
+      <button class="mini-btn danger" data-block="${esc(c.username)}">Block</button>`)).join("")
+      : `<div class="empty">No contacts yet. Add someone by their H10 ID, or open Show users.</div>`}
+    <div class="group-head">Groups</div>
+    ${accountData.groups.length ? accountData.groups.map((g) => `
+      <button class="row" data-group="${esc(g.id)}">
+        <span class="avatar">${esc(initials(g.title))}</span>
+        <span class="grow"><span class="name">${esc(g.title)}</span>
+        <span class="preview">${g.members.length + 1} people</span></span>
+      </button>`).join("")
+      : `<div class="empty" style="padding:20px">No groups yet. Tap + to make one.</div>`}`;
+  bindContactSubtabs();
+  $("addContactForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addContact($("addContactInput").value);
+    $("addContactInput").value = "";
+  });
+  el.querySelectorAll("[data-contact]").forEach((b) =>
+    b.addEventListener("click", () => { tab = "chat"; openConversation("dm:" + b.dataset.contact); }));
+  el.querySelectorAll("[data-block]").forEach((b) =>
+    b.addEventListener("click", () => blockUser(b.dataset.block)));
+  el.querySelectorAll("[data-group]").forEach((b) =>
+    b.addEventListener("click", () => { tab = "chat"; openConversation("group:" + b.dataset.group); }));
+}
+async function renderUsers(el) {
+  el.innerHTML = contactSubtabsHtml() +
+    `<div class="search"><input id="userSearch" placeholder="Search users"></div>
+     <div id="userRows"><div class="empty">Loading users…</div></div>`;
+  bindContactSubtabs();
+  const users = await loadAllUsers();
+  if (tab !== "contacts" || contactTab !== "users") return;
+  const draw = (q) => {
+    const list = users.filter((u) => !q ||
+      u.username.includes(q) || (u.displayName || "").toLowerCase().includes(q));
+    $("userRows").innerHTML =
+      (users.partial ? `<div class="blocked-note" style="background:var(--chip);color:var(--muted)">
+        Showing people H10 already knows. A full user list needs a users endpoint on William's API.</div>` : "") +
+      (list.length ? list.map((u) => userRowHtml(u, isBlocked(u.username)
+        ? `<button class="mini-btn primary" data-unblock="${esc(u.username)}">Unblock</button>`
+        : `<button class="mini-btn primary" data-chatuser="${esc(u.username)}">Chat</button>
+           <button class="mini-btn danger" data-block="${esc(u.username)}">Block</button>`)).join("")
+        : `<div class="empty">No users found.</div>`);
+    $("userRows").querySelectorAll("[data-chatuser]").forEach((b) =>
+      b.addEventListener("click", () => {
+        addContact(b.dataset.chatuser);
+        tab = "chat"; openConversation("dm:" + b.dataset.chatuser);
+      }));
+    $("userRows").querySelectorAll("[data-userrow]").forEach((r) =>
+      r.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        if (isBlocked(r.dataset.userrow)) { toast("Unblock them first to chat."); return; }
+        addContact(r.dataset.userrow);
+        tab = "chat"; openConversation("dm:" + r.dataset.userrow);
+      }));
+    $("userRows").querySelectorAll("[data-block]").forEach((b) =>
+      b.addEventListener("click", () => blockUser(b.dataset.block)));
+    $("userRows").querySelectorAll("[data-unblock]").forEach((b) =>
+      b.addEventListener("click", () => unblockUser(b.dataset.unblock)));
+  };
+  draw("");
+  $("userSearch").addEventListener("input", (e) => draw(e.target.value.trim().toLowerCase()));
+}
+function renderBlocked(el) {
+  el.innerHTML = contactSubtabsHtml() + `
+    <div class="group-head">Blocked users</div>
+    ${accountData.blocked.length ? accountData.blocked.map((b) => userRowHtml(b, `
+      <button class="mini-btn primary" data-unblock="${esc(b.username)}">Unblock</button>`)).join("")
+      : `<div class="empty">No one is blocked.<br>Block someone from Contacts, Show users, or inside a chat.</div>`}`;
+  bindContactSubtabs();
+  el.querySelectorAll("[data-unblock]").forEach((b) =>
+    b.addEventListener("click", () => unblockUser(b.dataset.unblock)));
+}
+function addContact(raw) {
+  const username = String(raw || "").trim().toLowerCase().replace(/^@/, "");
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) { toast("That does not look like an H10 ID."); return null; }
+  if (me && username === me.username) { toast("That is your own H10 ID."); return null; }
+  let contact = accountData.contacts.find((c) => c.username === username);
+  if (!contact) {
+    contact = { username, displayName: username };
+    accountData.contacts.push(contact);
+    accountData.contacts.sort((a, b) => a.username.localeCompare(b.username));
+    syncAccountData();
+    toast("Added @" + username);
+  }
+  if (tab === "contacts") renderSide();
+  return contact;
+}
+$("plusBtn").addEventListener("click", () => {
+  const selected = new Set();
+  $("sheetRoot").innerHTML = `
+    <div class="sheet-backdrop" id="sheetBackdrop"><div class="sheet">
+      <h2>New chat</h2>
+      <form class="inline-form" id="sheetAddForm" style="margin-bottom:4px">
+        <input id="sheetAddInput" placeholder="Add by H10 ID" autocapitalize="none">
+        <button type="submit">Add</button>
+      </form>
+      <div class="scroll" id="sheetPeople"></div>
+      <div class="foot">
+        <div class="field hidden" id="groupNameWrap">
+          <label for="groupName">Group name</label>
+          <input id="groupName" placeholder="Group name">
+        </div>
+        <button class="btn btn-primary" id="startBtn" disabled>Pick someone</button>
+        <button class="btn btn-ghost" id="closeSheetBtn">Cancel</button>
+      </div>
+    </div></div>`;
+  const close = () => { $("sheetRoot").innerHTML = ""; };
+  $("closeSheetBtn").addEventListener("click", close);
+  $("sheetBackdrop").addEventListener("click", (e) => { if (e.target.id === "sheetBackdrop") close(); });
+  function renderPeople() {
+    $("sheetPeople").innerHTML = accountData.contacts.length
+      ? accountData.contacts.map((c) => `
+        <button class="row" data-user="${esc(c.username)}">
+          <span class="avatar">${esc(initials(c.displayName || c.username))}</span>
+          <span class="grow"><span class="name">${esc(c.displayName || c.username)}</span>
+          <span class="preview">@${esc(c.username)}</span></span>
+          <span class="pick ${selected.has(c.username) ? "on" : ""}">${selected.has(c.username) ? "✓" : ""}</span>
+        </button>`).join("")
+      : `<div class="empty">Add someone by H10 ID first.</div>`;
+    $("sheetPeople").querySelectorAll("[data-user]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const u = b.dataset.user;
+        selected.has(u) ? selected.delete(u) : selected.add(u);
+        renderPeople(); updateStart();
+      }));
+  }
+  function updateStart() {
+    $("groupNameWrap").classList.toggle("hidden", selected.size <= 1);
+    const btn = $("startBtn");
+    btn.disabled = selected.size === 0;
+    btn.textContent = selected.size === 0 ? "Pick someone"
+      : selected.size === 1 ? "Start chat" : "Create group (" + selected.size + ")";
+  }
+  $("sheetAddForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const c = addContact($("sheetAddInput").value);
+    $("sheetAddInput").value = "";
+    if (c) { selected.add(c.username); renderPeople(); updateStart(); }
+  });
+  $("startBtn").addEventListener("click", () => {
+    close();
+    tab = "chat";
+    if (selected.size === 1) {
+      openConversation("dm:" + [...selected][0]);
+    } else {
+      const title = $("groupName").value.trim() || "Group";
+      const group = {
+        id: "g" + Date.now().toString(36),
+        title, members: [...selected],
+      };
+      accountData.groups.push(group);
+      syncAccountData();
+      openConversation("group:" + group.id);
+    }
+    renderSide();
+  });
+  renderPeople();
+});
+
+/* ---------- discover: school / personal / feed / goals ---------- */
+function renderDiscover() {
+  if (topTab === "feed") return renderFeed();
+  if (topTab === "goals") return renderGoals();
+  const list = APPS[topTab].concat(topTab === "personal" ? accountData.customApps : []);
+  $("sideScroll").innerHTML = `
+    <div class="grid">
+      ${list.map((a) => a.url
+        ? `<a class="tile" href="${esc(a.url)}" target="_blank" rel="noopener">
+             <span class="ic">${a.img ? `<img src="${a.img}" alt="">` : esc(a.icon || "▦")}</span><span class="nm">${esc(a.name)}</span></a>`
+        : `<button class="tile disabled" data-soon="${esc(a.name)}">
+             <span class="ic">${a.img ? `<img src="${a.img}" alt="">` : esc(a.icon || "▦")}</span><span class="nm">${esc(a.name)}</span></button>`).join("")}
+      ${topTab === "personal" ? `
+        <button class="tile" id="addAppTile">
+          <span class="ic">+</span><span class="nm">Add Mini-App</span></button>` : ""}
+    </div>`;
+  $("sideScroll").querySelectorAll("[data-soon]").forEach((b) =>
+    b.addEventListener("click", () => toast(b.dataset.soon + " needs its link from William.")));
+  const addTile = $("addAppTile");
+  if (addTile) addTile.addEventListener("click", () => {
+    $("sheetRoot").innerHTML = `
+      <div class="sheet-backdrop" id="sheetBackdrop"><div class="sheet">
+        <h2>Add Mini-App</h2>
+        <div style="padding:8px 16px">
+          <div class="field"><label for="appName">Name</label>
+            <input id="appName" placeholder="My app"></div>
+          <div class="field"><label for="appUrl">Link</label>
+            <input id="appUrl" placeholder="https://…" inputmode="url"></div>
+        </div>
+        <div class="foot">
+          <button class="btn btn-primary" id="saveAppBtn">Add</button>
+          <button class="btn btn-ghost" id="closeSheetBtn">Cancel</button>
+        </div>
+      </div></div>`;
+    const close = () => { $("sheetRoot").innerHTML = ""; };
+    $("closeSheetBtn").addEventListener("click", close);
+    $("sheetBackdrop").addEventListener("click", (e) => { if (e.target.id === "sheetBackdrop") close(); });
+    $("saveAppBtn").addEventListener("click", () => {
+      const name = $("appName").value.trim();
+      let url = $("appUrl").value.trim();
+      if (!name || !url) { toast("Name and link are both needed."); return; }
+      if (!/^https?:\/\//.test(url)) url = "https://" + url;
+      accountData.customApps.push({ name, icon: "▦", url });
+      syncAccountData();
+      close(); renderSide();
+    });
+  });
+}
+async function loadSharedFeed() {
+  if (preview) return;
+  try {
+    const d = await api("/feed");
+    const posts = d.posts || d.feed || d.items || (Array.isArray(d) ? d : []);
+    if (Array.isArray(posts) && posts.length) {
+      const mine = new Map(accountData.feed.map((p) => [p.id, p]));
+      posts.forEach((p) => { if (p && p.id && !mine.has(p.id)) accountData.feed.push(p); });
+    }
+  } catch { /* feed endpoint not live yet: per-account feed still works */ }
+}
+function renderFeed() {
+  loadSharedFeed().then(() => { if (tab === "discover" && topTab === "feed") drawFeed(); });
+  drawFeed();
+}
+function drawFeed() {
+  const posts = [...accountData.feed].reverse();
+  $("sideScroll").innerHTML = `
+    <form class="inline-form" id="postForm">
+      <input id="postInput" placeholder="Share something…" maxlength="500">
+      <button type="button" id="postImgBtn" aria-label="Post image">＋</button>
+      <input type="file" id="postImgInput" accept="image/*" class="hidden">
+      <button type="submit">Post</button>
+    </form>
+    <div id="feedList">${posts.length ? posts.map((p) => `
+        <div class="post" data-post="${esc(p.id)}"><div class="who">${esc(p.authorName || me.displayName)}
+          <span>@${esc(p.author || me.username)} · ${when(p.createdAt)}</span></div>
+          ${p.text ? `<p>${esc(p.text)}</p>` : ""}
+          ${p.img ? `<img class="post-img" src="${p.img}" alt="Post image">` : ""}
+          <div class="post-actions">
+            <button data-like="${esc(p.id)}" class="${(p.likedBy || []).includes(me.username) ? "liked" : ""}">♥ ${(p.likedBy || []).length}</button>
+            <button data-replytoggle="${esc(p.id)}">Reply ${(p.replies || []).length}</button>
+            ${p.author === me.username || !p.author ? `<button data-delpost="${esc(p.id)}">Delete</button>` : ""}
+          </div>
+          <div class="replies">${(p.replies || []).map((r) => `<div><b>@${esc(r.author)}</b> ${esc(r.text)}</div>`).join("")}</div>
+          <form class="reply hidden" data-replyform="${esc(p.id)}">
+            <input placeholder="Write a reply…" maxlength="300"><button type="submit">Reply</button>
+          </form>
+        </div>`).join("")
+      : `<div class="empty">Your feed starts empty.<br>Post the first thing.</div>`}
+    </div>`;
+  let pendingImg = "";
+  $("postImgBtn").addEventListener("click", () => $("postImgInput").click());
+  $("postImgInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    shrinkImage(f, 1000, (url) => { pendingImg = url; toast("Image ready — tap Post"); });
+  });
+  $("postForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("postInput").value.trim();
+    if (!text && !pendingImg) return;
+    const post = { id: "f" + Date.now().toString(36), text, img: pendingImg,
+      author: me.username, authorName: me.displayName, createdAt: Date.now(), likedBy: [], replies: [] };
+    accountData.feed.push(post);
+    syncAccountData();
+    try { await api("/feed", { method: "POST", body: post }); } catch { /* saved to account data */ }
+    renderSide();
+  });
+  const findPost = (id) => accountData.feed.find((p) => p.id === id);
+  const savePost = async (p) => { syncAccountData(); try { await api("/feed", { method: "POST", body: p }); } catch {} };
+  $("sideScroll").querySelectorAll("[data-like]").forEach((b) => b.addEventListener("click", async () => {
+    const p = findPost(b.dataset.like); if (!p) return;
+    p.likedBy = p.likedBy || [];
+    const i = p.likedBy.indexOf(me.username);
+    if (i >= 0) p.likedBy.splice(i, 1); else p.likedBy.push(me.username);
+    await savePost(p); drawFeed();
+  }));
+  $("sideScroll").querySelectorAll("[data-replytoggle]").forEach((b) => b.addEventListener("click", () => {
+    const f = $("sideScroll").querySelector(`[data-replyform="${b.dataset.replytoggle}"]`);
+    if (f) { f.classList.toggle("hidden"); const inp = f.querySelector("input"); if (inp) inp.focus(); }
+  }));
+  $("sideScroll").querySelectorAll("[data-replyform]").forEach((f) => f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inp = f.querySelector("input"); const text = inp.value.trim(); if (!text) return;
+    const p = findPost(f.dataset.replyform); if (!p) return;
+    p.replies = p.replies || [];
+    p.replies.push({ author: me.username, text, createdAt: Date.now() });
+    await savePost(p); drawFeed();
+  }));
+  $("sideScroll").querySelectorAll("[data-delpost]").forEach((b) => b.addEventListener("click", async () => {
+    accountData.feed = accountData.feed.filter((p) => p.id !== b.dataset.delpost);
+    syncAccountData();
+    try { await api("/feed/delete", { method: "POST", body: { id: b.dataset.delpost } }); } catch {}
+    drawFeed();
+  }));
+}
+function renderGoals() {
+  $("sideScroll").innerHTML = `
+    <form class="inline-form" id="goalForm">
+      <input id="goalInput" placeholder="Add a goal…" maxlength="200">
+      <button type="submit">Add</button>
+    </form>
+    ${accountData.goals.length ? accountData.goals.map((g) => `
+      <div class="goal ${g.done ? "done" : ""}">
+        <button class="check" data-goal="${esc(g.id)}">${g.done ? "✓" : ""}</button>
+        <span class="txt">${esc(g.text)}</span>
+        <button class="del" data-delgoal="${esc(g.id)}" aria-label="Delete goal">×</button>
+      </div>`).join("")
+      : `<div class="empty">No goals yet. Add your first one.</div>`}`;
+  $("goalForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("goalInput").value.trim();
+    if (!text) return;
+    accountData.goals.push({ id: "g" + Date.now().toString(36), text, done: false });
+    syncAccountData(); renderSide();
+  });
+  $("sideScroll").querySelectorAll("[data-goal]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const g = accountData.goals.find((x) => x.id === b.dataset.goal);
+      if (g) { g.done = !g.done; syncAccountData(); renderSide(); }
+    }));
+  $("sideScroll").querySelectorAll("[data-delgoal]").forEach((b) =>
+    b.addEventListener("click", () => {
+      accountData.goals = accountData.goals.filter((x) => x.id !== b.dataset.delgoal);
+      syncAccountData(); renderSide();
+    }));
+}
+
+/* ---------- me ---------- */
+function renderMe() {
+  $("sideScroll").innerHTML = `
+    <div class="profile">
+      <div class="avatar">${accountData.settings && accountData.settings.pfp ? `<img src="${accountData.settings.pfp}" alt="">` : esc(initials(me.displayName))}</div>
+      <div><div class="name">${esc(me.displayName)}</div>
+      <div class="handle">H10 ID: ${esc(me.username)}${me.email ? "<br>" + esc(me.email) : ""}</div></div>
+    </div>
+    <div class="settings-liquid" aria-hidden="true">
+      <span>WeChat UI</span><span class="on">Liquid settings</span><span>Smooth</span>
+    </div>
+    <div class="menu">
+      <button id="pfpBtn">Profile picture<span class="hint">Tap to set a custom pfp</span></button>
+      <input type="file" id="pfpInput" accept="image/*" class="hidden">
+      <button id="modeBtn">Appearance<span class="hint" id="modeHint">Light mode</span></button>
+      <button id="uiBtn">UI style<span class="hint" id="uiHint">WeChat UI</span></button>
+      <div class="menu"><div style="margin:0 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:15px 16px">Theme color<div class="swatches" id="swatches"></div></div></div>
+      <button id="animBtn">Animations<span class="hint">${accountData.settings && accountData.settings.animations === false ? "Off — no motion" : "On — smooth, glitch-proof"}</span></button>
+      <button id="myAppsBtn">My mini-apps<span class="hint">${accountData.customApps.length} added · in Discover → Personal</span></button>
+      <button id="blockedBtn">Blocked users<span class="hint">${accountData.blocked.length} blocked · manage in Contacts → Blocked</span></button>
+      <button id="serverBtn">H10 server<span class="hint">${esc(preview ? "Preview mode — not connected" : API_BASE)}</span></button>
+      <button id="logoutBtn" class="danger">${preview ? "Exit preview" : "Log out"}</button>
+    </div>`;
+  $("animBtn").addEventListener("click", () => {
+    accountData.settings = accountData.settings || {};
+    accountData.settings.animations = accountData.settings.animations === false;
+    document.body.classList.toggle("no-anim", accountData.settings.animations === false);
+    syncAccountData(); renderSide();
+  });
+  $("myAppsBtn").addEventListener("click", () => { tab = "discover"; topTab = "personal"; renderSide(); });
+  $("blockedBtn").addEventListener("click", () => { tab = "contacts"; contactTab = "blocked"; renderSide(); });
+  $("serverBtn").addEventListener("click", () =>
+    toast(preview ? "Preview mode — connect by logging in for real." : "Connected to " + API_BASE));
+  $("logoutBtn").addEventListener("click", signOut);
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  const splash = $("splash");
+  setTimeout(() => {
+    splash.style.opacity = "0";
+    setTimeout(() => splash.remove(), 380);
+  }, 900);
+  if (store.token && store.user) {
+    me = store.user;
+    enterApp();
+  } else {
+    $("authView").classList.remove("hidden");
+  }
+})();
+
+/* v7 platform adaptation: iPhone + Android */
+(function(){
+  var ua=navigator.userAgent||"";
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/.test(ua);
+  document.body.classList.toggle("ios",isIOS);
+  document.body.classList.toggle("android",isAndroid);
+  var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  document.body.classList.toggle("standalone",!!standalone);
+  /* keyboard: shrink app by visualViewport delta so composer stays above keyboard (iOS+Android) */
+  var vv=window.visualViewport;
+  function kb(){
+    if(!vv){return}
+    var d=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    document.documentElement.style.setProperty("--kb",(d>80?d:0)+"px");
+  }
+  if(vv){vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);kb()}
+  window.addEventListener("orientationchange",function(){setTimeout(kb,250)});
+})();
+
+/* v8: themes, light/dark, UI toggle, pfp, reactions, deletion, images, ghost loading */
+(function(){
+  var st=function(){accountData.settings=accountData.settings||{};return accountData.settings};
+  window.applyPrefs=function(){
+    var p={}; try{p=JSON.parse(localStorage.getItem("h10_prefs")||"{}")}catch(e){}
+    var s=(typeof accountData!=="undefined"&&accountData.settings)||{};
+    var mode=s.mode||p.mode||"light", ui=s.ui||p.ui||"liquid", color=s.color||p.color||"#07c160";
+    document.body.classList.toggle("dark",mode==="dark");
+    document.body.classList.toggle("ui-liquid",ui==="liquid");
+    document.documentElement.style.setProperty("--accent",color);
+    var mh=document.getElementById("modeHint"); if(mh)mh.textContent=mode==="dark"?"Dark mode":"Light mode";
+    var uh=document.getElementById("uiHint"); if(uh)uh.textContent=ui==="liquid"?"Liquid UI (Koko style)":"WeChat UI";
+    document.querySelectorAll(".swatch").forEach(function(b){b.classList.toggle("on",b.dataset.color===color)});
+  };
+  function savePrefs(){var s=st();localStorage.setItem("h10_prefs",JSON.stringify({mode:s.mode,ui:s.ui,color:s.color}));syncAccountData();applyPrefs()}
+  document.addEventListener("click",function(e){
+    if(e.target.id==="modeBtn"||e.target.closest&&e.target.closest("#modeBtn")){var s=st();s.mode=s.mode==="dark"?"light":"dark";savePrefs();renderSide()}
+    if(e.target.id==="uiBtn"||e.target.closest&&e.target.closest("#uiBtn")){var s2=st();s2.ui=s2.ui==="liquid"?"wechat":"liquid";savePrefs();renderSide()}
+    if(e.target.closest&&e.target.closest("#pfpBtn")){var i=document.getElementById("pfpInput");if(i)i.click()}
+    var sw=e.target.closest&&e.target.closest(".swatch");
+    if(sw){st().color=sw.dataset.color;savePrefs()}
+  });
+  document.addEventListener("change",function(e){
+    if(e.target.id==="pfpInput"&&e.target.files&&e.target.files[0]){
+      shrinkImage(e.target.files[0],256,function(url){st().pfp=url;syncAccountData();renderSide();toast("Profile picture updated")});
+    }
+    if(e.target.id==="imgInput"&&e.target.files&&e.target.files[0]){
+      shrinkImage(e.target.files[0],900,function(url){
+        var input=document.getElementById("composerInput");
+        input.value="[[img]]"+url;
+        document.getElementById("composer").requestSubmit();
+      });
+    }
+  });
+  window.shrinkImage=function(file,max,cb){
+    var img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){
+      var scale=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",0.72));
+    };
+    img.src=url;
+  };
+  var attach=document.getElementById("attachBtn");
+  if(attach)attach.addEventListener("click",function(){document.getElementById("imgInput").click()});
+  /* swatches injected when Me renders */
+  var mo=new MutationObserver(function(){
+    var box=document.getElementById("swatches");
+    if(box&&!box.children.length){
+      ["#07c160","#2f7cf6","#8b5cf6","#ec4899","#f59e0b","#ef4444","#0e3a45"].forEach(function(c){
+        var b=document.createElement("button");b.className="swatch";b.dataset.color=c;b.style.background=c;b.setAttribute("aria-label","Theme "+c);box.appendChild(b);
+      });
+      applyPrefs();
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+  applyPrefs();
+})();
+</script>
+</body>
+</html>
